@@ -140,6 +140,7 @@ dialog::backdrop{background:#000b}dialog img{width:100%;border-radius:8px;displa
 
 <section id="play" hidden>
 <div id="run"></div>
+<div id="lag" role="status"></div>
 <div class="card" id="dl" hidden><b id="dlName"></b><progress id="dlBar" max="100" value="0"></progress><p id="dlInfo"></p><div class="row"><button id="dlBtn"></button></div></div>
 <div class="row" style="margin:0 0 10px"><input type="text" id="find" aria-label="Поиск игры" placeholder="Поиск" autocorrect="off"><button id="favBtn" aria-pressed="false" style="flex:0 0 auto">Избранное</button></div>
 <div id="games"></div>
@@ -437,6 +438,46 @@ const EN = {
 "Эта папка недоступна": "This folder is not available",
 "Не удалось открыть папку: {}": "Could not open the folder: {}",
 "Не удалось сделать снимок экрана": "Could not take a screenshot",
+"Deck перегрелся: {}°": "The Deck is too hot: {}°",
+"Он сам снижает скорость, чтобы остыть. Освободите решётки, снимите чехол, уберите Deck с одеяла и прямого солнца.": "It slows down to cool off. Clear the vents, remove the case, keep it off blankets and out of direct sun.",
+"Мало памяти: свободно {} ГБ": "Low memory: {} GB free",
+"Закройте браузер и другие программы, снизьте в игре качество текстур. Если не поможет, перезапустите игру.": "Close the browser and other apps, lower the texture quality. If that does not help, restart the game.",
+"Steam готовит шейдеры в фоне": "Steam is processing shaders in the background",
+"Это временно. Подождите несколько минут, игра пойдёт ровнее.": "This is temporary. Wait a few minutes and the game will run more smoothly.",
+"Steam что-то скачивает": "Steam is downloading something",
+"Загрузка занимает диск и процессор. Поставьте её на паузу, пока играете.": "The download uses the disk and processor. Pause it while you play.",
+"Мешает программа {}: {}% ядра": "{} is getting in the way: {}% of a core",
+"Она работает в фоне и отнимает процессор у игры. Закройте её.": "It runs in the background and takes processor time from the game. Close it.",
+"Включён лимит мощности {} Вт": "The power limit is set to {} W",
+"Игре его не хватает. Поднимите или выключите лимит TDP: кнопка «…» → значок батареи.": "The game needs more. Raise or turn off the TDP limit: the … button → the battery icon.",
+"Частота видеокарты зафиксирована: {} МГц": "The graphics clock is fixed at {} MHz",
+"Выключите ручную частоту видеокарты: кнопка «…» → значок батареи.": "Turn off the manual GPU clock: the … button → the battery icon.",
+"Видеокарта не успевает: загрузка {}%": "The graphics chip cannot keep up: {}% load",
+"Снизьте разрешение, тени и сглаживание или включите FSR в настройках игры.": "Lower the resolution, shadows and anti-aliasing, or turn on FSR in the game settings.",
+"Процессор не успевает: загрузка {}%": "The processor cannot keep up: {}% load",
+"Снизьте дальность прорисовки, число персонажей, физику и тени. Разрешение здесь не поможет.": "Lower the draw distance, crowd size, physics and shadows. Changing the resolution will not help.",
+"Deck работает на пределе мощности: {} Вт": "The Deck is at its power limit: {} W",
+"Быстрее он не может. Снизьте графику или ограничьте кадры до 40: будет ровнее и холоднее.": "It cannot go faster. Lower the graphics or limit the frame rate to 40: smoother and cooler.",
+"Игра ждёт диск": "The game is waiting for the disk",
+"Она подгружает уровни и текстуры. Если игра стоит на карте памяти, перенесите её на внутренний диск.": "It is loading levels and textures. If the game is on a memory card, move it to the internal drive.",
+"Кадры ограничены до {} в секунду": "The frame rate is limited to {} per second",
+"Это настройка, а не поломка. Поднимите лимит: кнопка «…» → значок батареи.": "This is a setting, not a fault. Raise the limit: the … button → the battery icon.",
+"Рывки: {} за 10 секунд": "Stutters: {} in 10 seconds",
+"Железо при этом не перегружено. Обычно так бывает, когда игра подгружает новое место. Если не проходит, попробуйте другую версию Proton.": "The hardware is not overloaded. This usually happens while the game loads a new area. If it continues, try another Proton version.",
+"Слабый сигнал Wi-Fi": "Weak Wi-Fi signal",
+"На обычные игры это не влияет, но онлайн может дёргаться. Подойдите ближе к роутеру.": "This does not affect offline games, but online games may lag. Move closer to the router.",
+"Почему тормозит?": "Why is it lagging?",
+"Проверяю 10 секунд. Продолжайте играть.": "Checking for 10 seconds. Keep playing.",
+"Игра идёт ровно": "The game runs smoothly",
+"Сейчас всё в порядке. Нажмите ещё раз в тот момент, когда начнёт тормозить.": "Everything is fine right now. Press again at the moment it starts to lag.",
+"Явной причины не видно": "No clear cause found",
+"Deck не перегружен. Скорее всего, дело в самой игре: попробуйте другую версию Proton или проверьте файлы игры в Steam.": "The Deck is not overloaded. The game itself is the likely cause: try another Proton version or verify the game files in Steam.",
+"{} кадров/с, в худшие моменты {}. ": "{} FPS, {} at the worst moments. ",
+"Видеокарта {}%, самый занятый поток {}%, {} Вт из {}, {}°, свободно памяти {}.": "GPU {}%, busiest thread {}%, {} W of {}, {}°, {} of memory free.",
+"Сначала запустите игру": "Start a game first",
+"Датчики видеокарты не найдены": "Graphics sensors not found",
+"Игра закрылась во время проверки": "The game closed during the check",
+"Проверка уже идёт": "A check is already running",
 "Это не похоже на ссылку": "This does not look like a link",
 "KDE не отвечает: {}": "KDE is not responding: {}",
 "Приложение {}": "App {}",
@@ -873,9 +914,56 @@ async function loadRun() {
         if (!await ask(_`Закрыть «${g.name}»? Несохранённое пропадёт.`, _('Закрыть'))) return;
         try { await post('close', {id: g.id, force}); note(_('Закрываю игру')); if (!closing.has(g.id)) closing.set(g.id, Date.now()); } catch (e) { show(e); }
       };
-      r.append(b); d.append(n, t, r); return d;
+      const why = document.createElement('button'); why.textContent = _('Почему тормозит?'); why.onclick = checkLag;
+      r.append(why, b); d.append(n, t, r); return d;
     }));
+    if (!list.length && !lagBusy) $('lag').replaceChildren();
   } catch (e) { show(e); }
+}
+// ---- почему тормозит ----
+const LAG = {
+  heat: ["Deck перегрелся: {}°", "Он сам снижает скорость, чтобы остыть. Освободите решётки, снимите чехол, уберите Deck с одеяла и прямого солнца."],
+  memory: ["Мало памяти: свободно {} ГБ", "Закройте браузер и другие программы, снизьте в игре качество текстур. Если не поможет, перезапустите игру."],
+  shaders: ["Steam готовит шейдеры в фоне", "Это временно. Подождите несколько минут, игра пойдёт ровнее."],
+  download: ["Steam что-то скачивает", "Загрузка занимает диск и процессор. Поставьте её на паузу, пока играете."],
+  background: ["Мешает программа {}: {}% ядра", "Она работает в фоне и отнимает процессор у игры. Закройте её."],
+  tdp: ["Включён лимит мощности {} Вт", "Игре его не хватает. Поднимите или выключите лимит TDP: кнопка «…» → значок батареи."],
+  clock: ["Частота видеокарты зафиксирована: {} МГц", "Выключите ручную частоту видеокарты: кнопка «…» → значок батареи."],
+  gpu: ["Видеокарта не успевает: загрузка {}%", "Снизьте разрешение, тени и сглаживание или включите FSR в настройках игры."],
+  cpu: ["Процессор не успевает: загрузка {}%", "Снизьте дальность прорисовки, число персонажей, физику и тени. Разрешение здесь не поможет."],
+  power: ["Deck работает на пределе мощности: {} Вт", "Быстрее он не может. Снизьте графику или ограничьте кадры до 40: будет ровнее и холоднее."],
+  disk: ["Игра ждёт диск", "Она подгружает уровни и текстуры. Если игра стоит на карте памяти, перенесите её на внутренний диск."],
+  limit: ["Кадры ограничены до {} в секунду", "Это настройка, а не поломка. Поднимите лимит: кнопка «…» → значок батареи."],
+  jerks: ["Рывки: {} за 10 секунд", "Железо при этом не перегружено. Обычно так бывает, когда игра подгружает новое место. Если не проходит, попробуйте другую версию Proton."],
+  wifi: ["Слабый сигнал Wi-Fi", "На обычные игры это не влияет, но онлайн может дёргаться. Подойдите ближе к роутеру."],
+};
+let lagBusy = false;
+function lagCard(title, text, action) {
+  const d = document.createElement('div'), n = document.createElement('b'), t = document.createElement('p');
+  d.className = 'card'; n.textContent = title; t.textContent = text; d.append(n, t);
+  if (action) { const r = document.createElement('div'); r.className = 'row'; r.append(action); d.append(r); }
+  return d;
+}
+async function checkLag() {
+  if (lagBusy) return;
+  lagBusy = true;
+  $('lag').replaceChildren(lagCard(_('Почему тормозит?'), _('Проверяю 10 секунд. Продолжайте играть.')));
+  try {
+    const r = await post('lag', {}), cards = r.found.filter(f => LAG[f.code]).map(f => {
+      let b;
+      if (f.code === 'download') {
+        b = document.createElement('button'); b.textContent = _('Поставить на паузу');
+        b.onclick = async () => { try { await post('downloads', {action: 'pause'}); b.disabled = true; note(_('Загрузки на паузе')); setTimeout(loadDownloads, 700); } catch (e) { show(e); } };
+      }
+      return lagCard(_(LAG[f.code][0], ...f.v), _(LAG[f.code][1]), b);
+    });
+    if (!cards.length) cards.push(r.smooth ? lagCard(_('Игра идёт ровно'), _('Сейчас всё в порядке. Нажмите ещё раз в тот момент, когда начнёт тормозить.'))
+      : lagCard(_('Явной причины не видно'), _('Deck не перегружен. Скорее всего, дело в самой игре: попробуйте другую версию Proton или проверьте файлы игры в Steam.')));
+    const info = document.createElement('p');
+    info.textContent = (r.fps ? _`${r.fps.fps} кадров/с, в худшие моменты ${r.fps.low}. ` : '') + _`Видеокарта ${r.gpu}%, самый занятый поток ${r.thread}%, ${r.watts} Вт из ${r.cap}, ${r.temp}°, свободно памяти ${size(r.free)}.`;
+    $('lag').replaceChildren(...cards, info);
+  } catch (e) { $('lag').replaceChildren(); show(e); }
+  lagBusy = false;
 }
 let dlPaused = false;
 async function loadDownloads() {

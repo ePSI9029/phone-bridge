@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import deck  # noqa: E402
 import desktop  # noqa: E402
 import extra  # noqa: E402
+import lag  # noqa: E402
 import mdns  # noqa: E402
 import storage  # noqa: E402
 
@@ -177,7 +178,7 @@ class Handler(BaseHTTPRequestHandler):
                 ("POST", "/api/screenshot"): self.screenshot, ("POST", "/api/open"): self.open_link,
                 ("POST", "/api/power"): self.power, ("GET", "/api/phrases"): self.phrases_get,
                 ("POST", "/api/phrases"): self.phrases_set,
-                ("GET", "/api/running"): self.running, ("POST", "/api/close"): self.close_game,
+                ("GET", "/api/running"): self.running, ("POST", "/api/lag"): self.lag, ("POST", "/api/close"): self.close_game,
                 ("GET", "/api/downloads"): self.downloads, ("POST", "/api/downloads"): self.downloads_set,
                 ("GET", "/api/saves"): self.saves, ("GET", "/api/save"): self.save_get,
                 ("PUT", "/api/save"): self.save_put, ("GET", "/api/screen"): self.screen,
@@ -406,6 +407,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def running(self, q):
         self.reply(200, [{k: r[k] for k in ("id", "name", "seconds")} for r in extra.running()])
+
+    def lag(self, q):
+        self.reply(200, lag.check(ask_steam))
 
     def close_game(self, q):
         data = json.loads(self.body())

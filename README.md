@@ -16,6 +16,7 @@ A Decky Loader plugin that connects a phone to the Steam Deck over your home Wi-
 - **Files:** send photos and any files to the Deck, download files from it.
 - **Games:** start and close games, Steam downloads, notes, download and restore save archives.
 - **Deck:** battery, temperature, Wi-Fi, disk usage, brightness, sound output, media player, screenshots, sleep timer, sleep, restart, shut down.
+- **Why is it lagging?** A button next to the running game: 10 seconds of measurements (frame rate, temperature, power, GPU, CPU, memory, disk, background programs), then the cause and advice in plain words. The frame rate is only available in Game Mode.
 - **English and Russian.** The phone language decides.
 
 ## Install
