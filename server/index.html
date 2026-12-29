@@ -115,20 +115,20 @@ dialog::backdrop{background:#000b}dialog img{width:100%;border-radius:8px;displa
 </section>
 
 <section id="clip" hidden>
-<h2>С iPhone на Deck</h2>
-<button id="read" class="main" style="width:100%" hidden>Отправить буфер iPhone</button>
+<h2>С телефона на Deck</h2>
+<button id="read" class="main" style="width:100%" hidden>Отправить буфер телефона</button>
 <textarea id="paste" aria-label="Текст для буфера Steam Deck" placeholder="Нажмите и выберите «Вставить»: текст сразу попадёт в буфер Steam Deck"></textarea>
 <div class="row"><button id="send">Отправить в буфер Deck</button></div>
-<h2>С Deck на iPhone</h2>
+<h2>С Deck на телефон</h2>
 <div id="deck">Загрузка…</div>
-<div class="row"><button id="copy" class="main">Скопировать на iPhone</button></div>
+<div class="row"><button id="copy" class="main">Скопировать на телефон</button></div>
 </section>
 
 <section id="photo" hidden>
-<h2>С iPhone на Deck</h2>
+<h2>С телефона на Deck</h2>
 <label class="pick main">Отправить фото и видео<input id="files" type="file" accept="image/*,video/*" multiple></label>
 <progress id="bar" max="1" value="0" hidden></progress>
-<p id="upinfo" role="status">Фото и видео сохраняются в папку «Pictures/iPhone».</p>
+<p id="upinfo" role="status">Фото и видео сохраняются в папку «Pictures/Phone».</p>
 <h2>Файлы на Deck</h2>
 <p id="where"></p>
 <div class="list" id="files2"></div>
@@ -231,14 +231,14 @@ const EN = {
 "Сочетания клавиш": "Key combinations",
 "Своё сочетание: отметьте клавиши и введите букву или нажмите F1–F12.": "Custom: select modifiers, then type a letter or press F1–F12.",
 "Нажать": "Press",
-"С iPhone на Deck": "Phone to Deck",
-"Отправить буфер iPhone": "Send phone clipboard",
+"С телефона на Deck": "Phone to Deck",
+"Отправить буфер телефона": "Send phone clipboard",
 "Отправить в буфер Deck": "Send to Deck clipboard",
-"С Deck на iPhone": "Deck to phone",
+"С Deck на телефон": "Deck to phone",
 "Загрузка…": "Loading…",
-"Скопировать на iPhone": "Copy to phone",
+"Скопировать на телефон": "Copy to phone",
 "Отправить фото и видео": "Send photos and videos",
-"Фото и видео сохраняются в папку «Pictures/iPhone».": "Photos and videos are saved to “Pictures/iPhone”.",
+"Фото и видео сохраняются в папку «Pictures/Phone».": "Photos and videos are saved to “Pictures/Phone”.",
 "Файлы на Deck": "Files on the Deck",
 "Отправить файлы в эту папку": "Send files to this folder",
 "Последние снимки и картинки": "Recent screenshots and pictures",
@@ -311,8 +311,8 @@ const EN = {
 "Удалить": "Delete",
 "Буфер пуст": "Clipboard is empty",
 "Отправлено в буфер Deck": "Sent to Deck clipboard",
-"iPhone не дал прочитать буфер": "The phone did not allow reading the clipboard",
-"Скопировано на iPhone": "Copied to phone",
+"Телефон не дал прочитать буфер": "The phone did not allow reading the clipboard",
+"Скопировано на телефон": "Copied to phone",
 "Не удалось скопировать": "Could not copy",
 "Связь прервалась": "Connection lost",
 "Отправка {} из {}. Не закрывайте страницу.": "Sending {} of {}. Keep this page open.",
@@ -324,7 +324,7 @@ const EN = {
 "ГБ": "GB",
 "ТБ": "TB",
 " (показаны первые 1000)": " (first 1000 shown)",
-"Нажмите на файл, чтобы скачать его на iPhone.": "Tap a file to download it to the phone.",
+"Нажмите на файл, чтобы скачать его на телефон.": "Tap a file to download it to the phone.",
 "папка ›": "folder ›",
 "‹ Назад": "‹ Back",
 "Папка пуста": "The folder is empty",
@@ -344,7 +344,7 @@ const EN = {
 ", осталось {}": ", {} left",
 "Продолжить загрузки": "Resume downloads",
 "Поставить на паузу": "Pause downloads",
-"Скачайте архив на iPhone или верните его на Deck. Текущие сохранения перед заменой копируются в «Documents/Phone Bridge Saves».": "Download an archive to the phone or restore it to the Deck. Current saves are copied to “Documents/Phone Bridge Saves” before they are replaced.",
+"Скачайте архив на телефон или верните его на Deck. Текущие сохранения перед заменой копируются в «Documents/Phone Bridge Saves».": "Download an archive to the phone or restore it to the Deck. Current saves are copied to “Documents/Phone Bridge Saves” before they are replaced.",
 "Сохранения не найдены.": "No saves found.",
 "{}, изменены {}": "{}, changed {}",
 "Скачать": "Download",
@@ -733,7 +733,7 @@ if (window.isSecureContext && navigator.clipboard && navigator.clipboard.readTex
   $('read').hidden = false;
   $('read').onclick = async () => {
     let text;
-    try { text = await navigator.clipboard.readText(); } catch { return show(Error(_('iPhone не дал прочитать буфер'))); }
+    try { text = await navigator.clipboard.readText(); } catch { return show(Error(_('Телефон не дал прочитать буфер'))); }
     sendClip(text);
   };
 }
@@ -744,7 +744,7 @@ $('copy').onclick = () => {
   t.value = deckText; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0';
   document.body.append(t); t.focus({preventScroll: true}); t.setSelectionRange(0, t.value.length);
   const ok = document.execCommand('copy'); t.remove();
-  ok ? note(_('Скопировано на iPhone')) : show(Error(_('Не удалось скопировать')));
+  ok ? note(_('Скопировано на телефон')) : show(Error(_('Не удалось скопировать')));
 };
 
 // ---- фото ----
@@ -755,23 +755,23 @@ function upload(file, progress, dir) {
     x.setRequestHeader('X-Token', token);
     x.setRequestHeader('Content-Type', 'application/octet-stream');
     x.upload.onprogress = e => e.lengthComputable && progress(e.loaded / e.total);
-    x.onload = () => { if (x.status === 200) return ok(); let m; try { m = JSON.parse(x.responseText).error; } catch {} bad(Error(srv(m) || _('Ошибка ') + x.status)); };
+    x.onload = () => { if (x.status === 200) return ok(JSON.parse(x.responseText).folder); let m; try { m = JSON.parse(x.responseText).error; } catch {} bad(Error(srv(m) || _('Ошибка ') + x.status)); };
     x.onerror = () => bad(Error(_('Связь прервалась')));
     x.send(file);
   });
 }
 async function sendFiles(input, dir) {
-  const list = [...input.files]; let done = 0;
+  const list = [...input.files], folders = new Set(); let done = 0;
   if (!list.length) return;
   $('bar').hidden = false; $('files').disabled = $('here').disabled = true;
   $('upinfo').scrollIntoView({block: 'center'});
   try {
     for (const f of list) {
       $('upinfo').textContent = _`Отправка ${done + 1} из ${list.length}. Не закрывайте страницу.`;
-      await upload(f, p => $('bar').value = (done + p) / list.length, dir);
+      folders.add(await upload(f, p => $('bar').value = (done + p) / list.length, dir));
       done++;
     }
-    $('upinfo').textContent = _`Готово, отправлено файлов: ${done}. Папка «${dir ? dir.split('/').pop() : 'Pictures/iPhone'}».`;
+    $('upinfo').textContent = _`Готово, отправлено файлов: ${done}. Папка «${[...folders].join(', ')}».`;
   } catch (e) { $('upinfo').textContent = _`Отправлено ${done} из ${list.length}. ${e.message}.`; show(e); }
   $('bar').hidden = true; $('files').disabled = $('here').disabled = false; input.value = '';
   loadPhotos(); if (dir) openDir(folder);
@@ -790,7 +790,7 @@ async function openDir(path) {
   try {
     const d = await api('files?path=' + encodeURIComponent(path));
     folder = d.path; $('hereBox').hidden = !folder;
-    $('where').textContent = folder ? folder + (d.more ? _(' (показаны первые 1000)') : '') : _('Нажмите на файл, чтобы скачать его на iPhone.');
+    $('where').textContent = folder ? folder + (d.more ? _(' (показаны первые 1000)') : '') : _('Нажмите на файл, чтобы скачать его на телефон.');
     const rows = d.items.map(f => {
       if (f.dir) { const b = row('button', folder ? f.name : srv(f.name), _('папка ›')); b.onclick = () => openDir(f.path); return b; }
       const a = row('a', f.name, size(f.size)); a.download = f.name;
@@ -895,7 +895,7 @@ let svGame = null;
 async function loadSaves() {
   try {
     const list = await api('saves');
-    $('svInfo').textContent = list.length ? _('Скачайте архив на iPhone или верните его на Deck. Текущие сохранения перед заменой копируются в «Documents/Phone Bridge Saves».') : _('Сохранения не найдены.');
+    $('svInfo').textContent = list.length ? _('Скачайте архив на телефон или верните его на Deck. Текущие сохранения перед заменой копируются в «Documents/Phone Bridge Saves».') : _('Сохранения не найдены.');
     $('saves').replaceChildren(...list.map(g => {
       const d = document.createElement('div'), n = document.createElement('b'), t = document.createElement('p'), r = document.createElement('div'), a = document.createElement('a'), b = document.createElement('button');
       d.className = 'card'; r.className = 'row'; n.textContent = g.name;

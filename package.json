@@ -1,6 +1,6 @@
 {
   "name": "phone-bridge",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Phone keyboard, touchpad, clipboard, files and remote control for Steam Deck",
   "type": "module",
   "private": true,

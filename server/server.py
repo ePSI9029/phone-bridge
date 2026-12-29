@@ -28,8 +28,8 @@ import storage  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = os.path.expanduser("~")
 PICTURES = os.path.join(HOME, "Pictures")
-UPLOADS = os.path.join(PICTURES, "iPhone")
-DOWNLOADS = os.path.join(HOME, "Downloads", "iPhone")
+UPLOADS = os.path.join(PICTURES, "Phone")
+DOWNLOADS = os.path.join(HOME, "Downloads", "Phone")
 MEDIA = {".mov", ".mp4", ".m4v", ".dng", ".heif"}
 IMAGES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic", ".avif"}
 MAX_TEXT = 2_000_000

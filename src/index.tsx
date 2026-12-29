@@ -83,7 +83,7 @@ function Content() {
                 <QRCodeSVG value={status.url} size={200} level="M" />
               </div>
               <div style={{ marginTop: 8 }}>
-                {status.device ? tr(`Подключено: ${status.device}`, `Connected: ${status.device}`) : tr("Наведите камеру iPhone на код", "Point the phone camera at the code")}
+                {status.device ? tr(`Подключено: ${status.device}`, `Connected: ${status.device}`) : tr("Наведите камеру телефона на код", "Point the phone camera at the code")}
               </div>
               <div style={{ fontSize: 12, opacity: 0.7 }}>{status.address}</div>
             </div>
@@ -105,7 +105,7 @@ function Content() {
         <PanelSectionRow>
           <ToggleField
             label={tr("Шифрование (HTTPS)", "Encryption (HTTPS)")}
-            description={tr("Safari один раз предупредит о сертификате. Зато буфер iPhone отправляется одной кнопкой.", "The browser warns about the certificate once. In return, the phone clipboard is sent with one button.")}
+            description={tr("Браузер один раз предупредит о сертификате. Зато буфер телефона отправляется одной кнопкой.", "The browser warns about the certificate once. In return, the phone clipboard is sent with one button.")}
             checked={status?.https ?? false}
             disabled={busy || !status}
             onChange={(v: boolean) => run(() => setHttps(v))}
