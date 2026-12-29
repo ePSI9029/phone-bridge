@@ -1,4 +1,4 @@
-import { ButtonItem, PanelSection, PanelSectionRow, ToggleField, staticClasses } from "@decky/ui";
+import { ButtonItem, Focusable, ModalRoot, PanelSection, PanelSectionRow, ToggleField, showModal, staticClasses } from "@decky/ui";
 import { addEventListener, callable, definePlugin, removeEventListener, toaster } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { FaMobileAlt } from "react-icons/fa";
@@ -161,6 +161,50 @@ function watchSteam() {
   return () => subs.forEach((s) => s?.unregister?.());
 }
 
+// Заставка на время проверки кнопок: ловит нажатия, чтобы они ничего не запускали в Steam.
+let shield: { Close: () => void } | null = null;
+let shieldTimer: ReturnType<typeof setTimeout> | undefined;
+const swallow = (e: any) => {
+  e?.preventDefault?.();
+  e?.stopPropagation?.();
+};
+
+function Shield() {
+  return (
+    <ModalRoot onCancel={() => {}} bDisableBackgroundDismiss bHideCloseIcon>
+      <Focusable
+        noFocusRing
+        onActivate={() => {}}
+        onButtonDown={swallow}
+        onButtonUp={swallow}
+        onGamepadDirection={swallow}
+        onCancelButton={swallow}
+        style={{ textAlign: "center", padding: "24px 0" }}
+      >
+        <div style={{ fontSize: 24, marginBottom: 10 }}>{tr("Проверка стиков и кнопок", "Stick and button test")}</div>
+        <div>{tr("Смотрите на экран телефона. Кнопки сейчас ничего не запускают, кроме STEAM и «…»: их не нажимайте.", "Look at the phone screen. Buttons do nothing right now, except STEAM and “…”: do not press those.")}</div>
+      </Focusable>
+    </ModalRoot>
+  );
+}
+
+function setShield(on: boolean) {
+  clearTimeout(shieldTimer);
+  if (!on) {
+    shield?.Close();
+    shield = null;
+    return true;
+  }
+  // Сервер напоминает о себе каждые 4 секунды. Если он пропал, заставка закрывается сама.
+  shieldTimer = setTimeout(() => setShield(false), 12000);
+  if (shield) return true;
+  const main = (window as any).SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance;
+  if (!main?.BrowserWindow) return false;
+  main.MenuStore?.CloseSideMenus?.();
+  shield = showModal(<Shield />, main.BrowserWindow) as any;
+  return true;
+}
+
 function onSteam(action: string, arg: string) {
   try {
     if (action === "state") steamReply(arg, JSON.stringify(snapshot()));
@@ -172,6 +216,11 @@ function onSteam(action: string, arg: string) {
         if (name) names[id] = name;
       }
       steamReply(ident, JSON.stringify(names));
+    }
+    else if (action === "pad") {
+      const [ident, what] = arg.split(":");
+      const ok = setShield(what === "on");
+      if (ident) steamReply(ident, JSON.stringify({ ok }));
     }
     else if (action === "terminate" && /^\d+$/.test(arg)) SteamClient.Apps.TerminateApp(arg, false);
     else if (action === "downloads") SteamClient.Downloads.EnableAllDownloads(arg === "resume");
@@ -199,6 +248,7 @@ export default definePlugin(() => {
     onDismount() {
       removeEventListener("upload", onUpload);
       removeEventListener("steam", steamListener);
+      setShield(false);
       unwatch();
     },
   };

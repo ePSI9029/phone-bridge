@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import deck  # noqa: E402
 import desktop  # noqa: E402
 import extra  # noqa: E402
+import health  # noqa: E402
 import lag  # noqa: E402
 import mdns  # noqa: E402
 import storage  # noqa: E402
@@ -179,6 +180,8 @@ class Handler(BaseHTTPRequestHandler):
                 ("POST", "/api/power"): self.power, ("GET", "/api/phrases"): self.phrases_get,
                 ("POST", "/api/phrases"): self.phrases_set,
                 ("GET", "/api/running"): self.running, ("POST", "/api/lag"): self.lag, ("POST", "/api/close"): self.close_game,
+                ("GET", "/api/health"): self.health, ("POST", "/api/cooling"): self.cooling, ("GET", "/api/cooling"): self.cooling_get,
+                ("GET", "/api/pad"): self.pad, ("POST", "/api/pad"): self.pad_set,
                 ("GET", "/api/downloads"): self.downloads, ("POST", "/api/downloads"): self.downloads_set,
                 ("GET", "/api/saves"): self.saves, ("GET", "/api/save"): self.save_get,
                 ("PUT", "/api/save"): self.save_put, ("GET", "/api/screen"): self.screen,
@@ -411,6 +414,26 @@ class Handler(BaseHTTPRequestHandler):
     def lag(self, q):
         self.reply(200, lag.check(ask_steam))
 
+    def health(self, q):
+        self.reply(200, self.server.checks.report())
+
+    def cooling(self, q):
+        self.server.checks.start_cooling()
+        self.reply(200, {"ok": True})
+
+    def cooling_get(self, q):
+        self.reply(200, self.server.checks.load or {})
+
+    def pad(self, q):
+        self.reply(200, self.server.checks.view_pad())
+
+    def pad_set(self, q):
+        if json.loads(self.body()).get("on"):
+            self.server.checks.start_pad()
+        else:
+            self.server.checks.stop_pad()
+        self.reply(200, {"ok": True})
+
     def close_game(self, q):
         data = json.loads(self.body())
         game = str(data["id"])
@@ -607,6 +630,7 @@ class Server(ThreadingHTTPServer):
         self.name = mdns.host_name()
         self.devices = extra.Devices(os.path.join(folder, "devices.json"), token, lambda code: event(event="code", code=code))
         self.sleep = extra.Sleep(keyboard, steam)
+        self.checks = health.Checks(os.path.join(folder, "checks.json"), ask_steam, steam)
 
     def seen(self, agent):
         now = time.monotonic()

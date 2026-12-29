@@ -56,6 +56,9 @@ progress{width:100%;margin-top:10px;accent-color:var(--accent)}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #grid button{padding:0;aspect-ratio:16/10;overflow:hidden}#grid img{width:100%;height:100%;object-fit:cover;display:block}
 dialog{border:0;padding:16px;width:100%;max-width:640px;max-height:100%;background:var(--bg);color:var(--text);border-radius:14px}
+.lv{float:right;font-size:14px;color:var(--dim)}.lv.warn{color:#b26a00}.lv.bad{color:var(--bad);font-weight:600}@media(prefers-color-scheme:dark){.lv.warn{color:#ffc266}}
+.sticks{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sticks svg{width:100%;display:block}.sticks path{fill:none;stroke:var(--line);stroke-width:7}.sticks path.on{stroke:var(--accent)}.sticks circle{fill:var(--accent)}.sticks circle.c{fill:var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.btns span{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:14px;background:var(--card)}.btns .ok{border-color:var(--accent);color:var(--accent)}.btns .now{background:var(--accent);color:var(--on)}
 dialog::backdrop{background:#000b}dialog img{width:100%;border-radius:8px;display:block}
 </style>
 </head>
@@ -161,6 +164,12 @@ dialog::backdrop{background:#000b}dialog img{width:100%;border-radius:8px;displa
 <div class="stats" id="stats"></div>
 <div class="row"><button id="spBtn">Проверить скорость Wi-Fi</button></div>
 <p id="spInfo" role="status">Скорость между телефоном и Deck, не интернета.</p>
+<details id="hl"><summary>Здоровье Deck</summary>
+<p id="hlInfo" role="status">Проверяю…</p>
+<div id="hlBody"></div>
+<div class="row"><button id="hlCool">Проверить охлаждение</button><button id="hlPad">Проверить стики и кнопки</button></div>
+<p>Проверка охлаждения займёт 40 секунд, вентилятор зашумит. Игра должна быть закрыта.</p>
+</details>
 <h2>Яркость экрана</h2>
 <input type="range" id="bright" aria-label="Яркость экрана" min="0.05" max="1" step="0.01">
 <h2>Звук идёт через</h2>
@@ -195,6 +204,7 @@ dialog::backdrop{background:#000b}dialog img{width:100%;border-radius:8px;displa
 </section>
 
 <dialog id="ask"><p id="askText" style="color:var(--text);font-size:17px"></p><div class="row"><button id="askNo">Отмена</button><button id="askYes" class="main"></button></div></dialog>
+<dialog id="padTest"><p id="ptText" role="status" style="color:var(--text);min-height:4.2em;margin-top:0"></p><div class="sticks" id="ptSticks"></div><div class="btns" id="ptBtns"></div><progress id="ptL" max="1" value="0" aria-label="L2"></progress><progress id="ptR" max="1" value="0" aria-label="R2"></progress><div class="row"><button id="ptDone" class="main">Готово</button></div></dialog>
 <dialog id="view"><img id="big" alt=""><p>Нажмите на фото и удерживайте, затем выберите «Сохранить в Фото».</p><div class="row"><button id="close">Закрыть</button></div></dialog>
 
 <script>
@@ -478,6 +488,61 @@ const EN = {
 "Датчики видеокарты не найдены": "Graphics sensors not found",
 "Игра закрылась во время проверки": "The game closed during the check",
 "Проверка уже идёт": "A check is already running",
+"Здоровье Deck": "Deck health",
+"Проверить охлаждение": "Test cooling",
+"Проверить стики и кнопки": "Test sticks and buttons",
+"Проверка охлаждения займёт 40 секунд, вентилятор зашумит. Игра должна быть закрыта.": "The cooling test takes 40 seconds and the fan will get loud. Close the game first.",
+"Всё в порядке": "Everything is fine",
+"Есть за чем следить": "Some things to keep an eye on",
+"Есть проблема": "There is a problem",
+"в порядке": "fine",
+"следить": "watch",
+"проблема": "problem",
+"нет данных": "no data",
+"Батарея": "Battery",
+"Диск SSD": "SSD",
+"Файловая система": "File system",
+"Свободное место": "Free space",
+"Охлаждение": "Cooling",
+"Левый стик": "Left stick",
+"Правый стик": "Right stick",
+"Кнопки и курки": "Buttons and triggers",
+"Осталось {}% заводской ёмкости.": "{}% of the original capacity remains.",
+" Было {}% ({}).": " It was {}% ({}).",
+" Пора думать о замене.": " Consider replacing it.",
+"Израсходовано {}% ресурса, записано {} ТБ, проработал {} ч.": "{}% of its rated life used, {} TB written, {} h of operation.",
+" Ошибок нет.": " No errors.",
+" Ресурс подходит к концу: делайте копии важных файлов.": " It is near the end of its rated life: back up important files.",
+" Диск сообщает о неисправности: сохраните важные файлы и готовьтесь к замене.": " The drive reports a fault: save important files and plan a replacement.",
+"Ошибок не записано.": "No errors recorded.",
+"Записано ошибок: {}. Сохраните важные файлы и проверьте диск.": "Errors recorded: {}. Save important files and check the drive.",
+"{} из {} ГБ.": "{} of {} GB.",
+" Удалите лишнее, иначе игры и обновления могут не установиться.": " Free some space, or games and updates may fail to install.",
+"Под нагрузкой до {}°, вентилятор до {} об/мин.": "Up to {}° under load, fan up to {} RPM.",
+" Горячо: проверьте, не забиты ли решётки пылью.": " Hot: check the vents for dust.",
+" Перегрев: почистите вентилятор.": " Overheating: clean the fan.",
+"Нагрев до {}°, а вентилятор не крутится. Не нагружайте Deck, пока его не проверят.": "It reached {}°, but the fan is not spinning. Avoid heavy load until it is checked.",
+"Deck не нагрелся, вентилятор не понадобился.": "The Deck stayed cool and did not need the fan.",
+"В покое отклонён на {}%.": "{}% off centre at rest.",
+" По краю достаёт до {}%.": " Reaches {}% at the edge.",
+" Дрожит на {}%.": " Jitters by {}%.",
+" Попробуйте калибровку в настройках Steam.": " Try calibrating it in Steam settings.",
+" Калибровка в настройках Steam может помочь, иначе стик пора менять.": " Calibration in Steam settings may help, otherwise the stick needs replacing.",
+"Сработали все.": "All of them work.",
+"Не сработали или не нажаты: {}.": "Not working or not pressed: {}.",
+" Не дожимаются: {}.": " Do not reach full press: {}.",
+"Проверено {}.": "Tested {}.",
+"Ещё не проверяли.": "Not tested yet.",
+"левый тачпад": "left trackpad",
+"правый тачпад": "right trackpad",
+"Нагружаю процессор: {}%": "Loading the CPU: {}%",
+"Отпустите стики и ничего не нажимайте: {} с": "Release the sticks and do not press anything: {} s",
+"Проведите оба стика по кругу по самому краю, нажмите все кнопки, тачпады и курки до упора. STEAM и «…» не нажимайте.": "Move both sticks in a full circle along the edge, press every button and trackpad, and pull the triggers all the way. Do not press STEAM or “…”.",
+"Геймпад Deck не отвечает. Закройте и попробуйте ещё раз.": "The Deck controls are not responding. Close this and try again.",
+"Проверка кнопок работает только в игровом режиме": "The button test only works in Game Mode",
+" Циклов зарядки: {}.": " Charge cycles: {}.",
+" Держит заметно меньше новой.": " Lasts noticeably less than a new one.",
+" Полный круг не пройден.": " The full circle was not completed.",
 "Это не похоже на ссылку": "This does not look like a link",
 "KDE не отвечает: {}": "KDE is not responding: {}",
 "Приложение {}": "App {}",
@@ -1005,6 +1070,89 @@ $('svFile').onchange = async () => {
     await loadSaves(); $('svInfo').textContent = _`Готово, восстановлено файлов: ${r.files}.` + (r.backup ? _` Прежние: «${r.backup}».` : '');
   } catch (e) { $('svInfo').textContent = e.message; show(e); }
 };
+
+// ---- здоровье Deck ----
+const LEVEL = {ok: 'в порядке', warn: 'следить', bad: 'проблема', info: 'нет данных'};
+const padName = b => b === 'PadL' ? _('левый тачпад') : b === 'PadR' ? _('правый тачпад') : b;
+const tested = r => ' ' + _`Проверено ${new Date(r.time * 1000).toLocaleDateString(LANG)}.`;
+function stickText(s) {
+  return (s.rest == null ? '' : _`В покое отклонён на ${s.rest}%.` + (s.shake > 4 ? _` Дрожит на ${s.shake}%.` : '')) + (s.reach == null ? _(' Полный круг не пройден.') : _` По краю достаёт до ${s.reach}%.`)
+    + (s.level === 'warn' ? _(' Попробуйте калибровку в настройках Steam.') : s.level === 'bad' ? _(' Калибровка в настройках Steam может помочь, иначе стик пора менять.') : '');
+}
+const HEALTH = {
+  battery: p => [_('Батарея'), _`Осталось ${p.percent}% заводской ёмкости.` + (p.cycles ? _` Циклов зарядки: ${p.cycles}.` : '') + (p.first ? _` Было ${p.first[1]}% (${p.first[0]}).` : '')
+    + (p.level === 'warn' ? _(' Держит заметно меньше новой.') : p.level === 'bad' ? _(' Пора думать о замене.') : '')],
+  ssd: p => [_('Диск SSD'), _`Израсходовано ${p.used}% ресурса, записано ${p.written} ТБ, проработал ${p.hours ?? '?'} ч.`
+    + (p.level === 'ok' ? _(' Ошибок нет.') : p.level === 'warn' ? _(' Ресурс подходит к концу: делайте копии важных файлов.') : _(' Диск сообщает о неисправности: сохраните важные файлы и готовьтесь к замене.'))],
+  files: p => [_('Файловая система'), p.errors ? _`Записано ошибок: ${p.errors}. Сохраните важные файлы и проверьте диск.` : _('Ошибок не записано.')],
+  space: p => [_('Свободное место'), _`${p.free} из ${p.total} ГБ.` + (p.level === 'ok' ? '' : _(' Удалите лишнее, иначе игры и обновления могут не установиться.'))],
+  cooling: p => [_('Охлаждение'), (p.fan < 500 ? p.level === 'bad' ? _`Нагрев до ${p.top}°, а вентилятор не крутится. Не нагружайте Deck, пока его не проверят.` : _('Deck не нагрелся, вентилятор не понадобился.')
+    : _`Под нагрузкой до ${p.top}°, вентилятор до ${p.fan} об/мин.` + (p.level === 'warn' ? _(' Горячо: проверьте, не забиты ли решётки пылью.') : p.level === 'bad' ? _(' Перегрев: почистите вентилятор.') : '')) + tested(p)],
+  left: p => [_('Левый стик'), stickText(p) + tested(p)],
+  right: p => [_('Правый стик'), stickText(p) + tested(p)],
+  buttons: p => [_('Кнопки и курки'), (p.missed.length ? _`Не сработали или не нажаты: ${p.missed.map(padName).join(', ')}.` : p.weak.length ? '' : _('Сработали все.'))
+    + (p.weak.length ? _` Не дожимаются: ${p.weak.join(', ')}.` : '') + tested(p)],
+};
+async function loadHealth() {
+  try {
+    const r = await api('health'), parts = r.parts, c = r.controls;
+    parts[0].first = r.first;
+    if (r.cooling) parts.push({...r.cooling, id: 'cooling'});
+    if (c) for (const id of ['left', 'right', 'buttons']) parts.push({...c[id], id, time: c.time});
+    const has = l => parts.some(p => p.level === l);
+    $('hlInfo').textContent = has('bad') ? _('Есть проблема') : has('warn') ? _('Есть за чем следить') : _('Всё в порядке');
+    const none = [...(r.cooling ? [] : [_('Охлаждение')]), ...(c ? [] : [_('Кнопки и курки')])].map(t => [t, 'info', _('Ещё не проверяли.')]);
+    const empty = p => p.level === 'info' && ['battery', 'ssd'].includes(p.id) || p.id === 'cooling' && p.top == null;
+    $('hlBody').replaceChildren(...parts.map(p => empty(p) ? [{battery: _('Батарея'), ssd: _('Диск SSD'), cooling: _('Охлаждение')}[p.id], 'info', ''] : [HEALTH[p.id](p)[0], p.level, HEALTH[p.id](p)[1].trim()]).concat(none).map(([title, level, text]) => {
+      const d = lagCard(title, text), l = document.createElement('span');
+      l.className = 'lv ' + level; l.textContent = _(LEVEL[level]); d.prepend(l); return d;
+    }));
+  } catch (e) { show(e); }
+}
+$('hl').addEventListener('toggle', () => { if ($('hl').open) loadHealth(); });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+$('hlCool').onclick = async () => {
+  $('hlCool').disabled = $('hlPad').disabled = true;
+  try {
+    await post('cooling', {});
+    for (;;) {
+      const s = await api('cooling');
+      if (s.percent == null) break;
+      $('hlInfo').textContent = _`Нагружаю процессор: ${s.percent}%` + (s.temp ? `, ${s.temp}°` : '');
+      await wait(1000);
+    }
+  } catch (e) { show(e); }
+  await loadHealth(); $('hlCool').disabled = $('hlPad').disabled = false;
+};
+// Картинка стика: 12 дуг загораются, когда стик дошёл до края в эту сторону.
+const pt = {on: false, sticks: []};
+{
+  const NS = 'http://www.w3.org/2000/svg', make = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const at = a => `${(60 + 50 * Math.cos(a)).toFixed(1)} ${(60 - 50 * Math.sin(a)).toFixed(1)}`;
+  for (let s = 0; s < 2; s++) {
+    const svg = make('svg', {viewBox: '0 0 120 120', 'aria-hidden': 'true'}), arcs = [];
+    for (let i = 0; i < 12; i++) { const p = make('path', {d: `M${at((i + .08) * Math.PI / 6)}A50 50 0 0 0 ${at((i + .92) * Math.PI / 6)}`}); arcs.push(p); svg.append(p); }
+    const dot = make('circle', {r: 7, cx: 60, cy: 60}); svg.append(make('circle', {r: 2, cx: 60, cy: 60, class: 'c'}), dot); $('ptSticks').append(svg); pt.sticks.push({arcs, dot});
+  }
+}
+function drawPad(v) {
+  $('ptText').textContent = v.step === 'error' ? _('Геймпад Deck не отвечает. Закройте и попробуйте ещё раз.') : v.step === 'rest' ? _`Отпустите стики и ничего не нажимайте: ${Math.ceil(v.wait)} с`
+    : _('Проведите оба стика по кругу по самому краю, нажмите все кнопки, тачпады и курки до упора. STEAM и «…» не нажимайте.');
+  if (!v.all) return;
+  pt.sticks.forEach((s, i) => { s.arcs.forEach((a, k) => a.setAttribute('class', v.reach[i][k] >= .75 ? 'on' : '')); s.dot.setAttribute('cx', 60 + 42 * v.sticks[i][0]); s.dot.setAttribute('cy', 60 - 42 * v.sticks[i][1]); });
+  $('ptBtns').replaceChildren(...v.all.map(b => { const e = document.createElement('span'); e.textContent = padName(b); e.className = v.now.includes(b) ? 'now' : v.seen.includes(b) ? 'ok' : ''; return e; }));
+  $('ptL').value = v.trig[0]; $('ptR').value = v.trig[1];
+}
+$('hlPad').onclick = async () => {
+  try { await post('pad', {on: true}); } catch (e) { return show(e); }
+  pt.on = true; $('ptBtns').replaceChildren(); $('ptText').textContent = ''; $('padTest').showModal();
+  while (pt.on) {
+    try { const v = await api('pad'); if (pt.on) drawPad(v); if (v.step === 'error') break; } catch (e) { show(e); $('padTest').close(); break; }
+    await wait(80);
+  }
+};
+$('ptDone').onclick = () => $('padTest').close();
+$('padTest').addEventListener('close', async () => { pt.on = false; try { await post('pad', {on: false}); } catch (e) { show(e); } loadHealth(); });
 
 // ---- яркость, звук, сон, телефоны ----
 let dragging = 0;
