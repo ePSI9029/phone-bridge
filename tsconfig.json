@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "outDir": "dist", "module": "ESNext", "target": "ES2020", "jsx": "react", "jsxFactory": "window.SP_REACT.createElement",
+    "jsxFragmentFactory": "window.SP_REACT.Fragment", "moduleResolution": "bundler", "strict": true, "noUnusedLocals": true,
+    "esModuleInterop": true, "allowSyntheticDefaultImports": true, "skipLibCheck": true
+  },
+  "include": ["src"]
+}

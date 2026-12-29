@@ -1,0 +1,16 @@
+{
+  "name": "Phone Bridge",
+  "author": "ePSI9029",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": [
+      "phone",
+      "clipboard",
+      "keyboard",
+      "photos"
+    ],
+    "description": "Use your phone as a keyboard, touchpad, clipboard, file transfer and remote for the Steam Deck over Wi-Fi.",
+    "image": "https://raw.githubusercontent.com/ePSI9029/phone-bridge/main/docs/deck.png"
+  }
+}

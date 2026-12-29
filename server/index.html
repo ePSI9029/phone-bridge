@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steam Deck">
+<title>Steam Deck</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f3f5;--card:#fff;--text:#15191f;--dim:#606a78;--line:#d5dae1;--accent:#0b63ce;--on:#fff;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#1a2028;--text:#eef1f5;--dim:#9aa6b5;--line:#313b48;--accent:#66b2ff;--on:#07131f;--bad:#ff8a80}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,system-ui,sans-serif;padding:max(14px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));max-width:640px;margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+h1{font-size:22px;margin:0}
+#state{font-size:14px;color:var(--dim)}#state.bad{color:var(--bad)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}nav button,.keys button{padding:8px 4px;font-size:15px}
+button,.pick{font:inherit;min-height:46px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 12px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.6}
+nav [aria-selected=true],.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px;resize:vertical;min-height:96px}
+textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2{font-size:17px;margin:22px 0 8px}section>h2:first-child{margin-top:0}
+p{color:var(--dim);font-size:15px;margin:8px 0}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+#pad{height:min(46vh,380px);background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--dim);font-size:15px;padding:20px}
+#pad.on{border-color:var(--accent)}
+#pad,.hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hold.on{background:var(--accent);color:var(--on)}
+input[type=text],input[type=url]{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:46px;min-width:0}
+.keys [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.k6{grid-template-columns:repeat(6,1fr)}
+summary{padding:12px 0;font-weight:600;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--accent);height:32px}label.sl{display:block;font-size:15px;color:var(--dim)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats div{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.stats span{font-size:14px;color:var(--dim)}
+.list{display:grid;gap:6px}.list button,.list a,.list>div:not(.card){display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 12px;min-height:46px}
+.list .n{overflow-wrap:anywhere;min-width:0}.list small{color:var(--dim);white-space:nowrap}
+#where{overflow-wrap:anywhere}
+#games{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#games button{padding:0;aspect-ratio:2/3;overflow:hidden;position:relative;font-size:14px}
+#games img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.danger{color:var(--bad)}
+#warn{border:1px solid var(--bad);color:var(--bad);border-radius:11px;padding:10px 12px;margin:0 0 12px;font-weight:600}
+select{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:46px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:10px}.card b{overflow-wrap:anywhere}.card p{margin:4px 0 0}
+#screen{width:100%;border-radius:11px;display:block;margin-bottom:10px;background:#000;min-height:120px}
+#games .fav{outline:3px solid var(--accent);outline-offset:-3px}#games .star{position:absolute;top:4px;right:4px;background:var(--accent);color:var(--on);border-radius:7px;padding:1px 6px;font-size:13px}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}.wrap button{flex:1 1 30%}[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#deck{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:210px;overflow:auto;min-height:48px}
+.pick{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.pick:focus-within{outline:2px solid var(--text);outline-offset:2px}
+progress{width:100%;margin-top:10px;accent-color:var(--accent)}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#grid button{padding:0;aspect-ratio:16/10;overflow:hidden}#grid img{width:100%;height:100%;object-fit:cover;display:block}
+dialog{border:0;padding:16px;width:100%;max-width:640px;max-height:100%;background:var(--bg);color:var(--text);border-radius:14px}
+dialog::backdrop{background:#000b}dialog img{width:100%;border-radius:8px;display:block}
+</style>
+</head>
+<body>
+<header><h1>Steam Deck</h1><span id="state" role="status">Подключение…</span></header>
+<nav role="tablist">
+<button role="tab" data-tab="touch" aria-selected="false">Тачпад</button>
+<button role="tab" data-tab="keys" aria-selected="true">Клавиатура</button>
+<button role="tab" data-tab="clip" aria-selected="false">Буфер</button>
+<button role="tab" data-tab="photo" aria-selected="false">Файлы</button>
+<button role="tab" data-tab="play" aria-selected="false">Игры</button>
+<button role="tab" data-tab="sys" aria-selected="false">Deck</button>
+</nav>
+
+<p id="warn" role="alert" hidden></p>
+
+<section id="touch" hidden>
+<div class="row" style="margin:0 0 10px"><button id="scrBtn" aria-pressed="false">Показать экран Deck</button></div>
+<img id="screen" alt="Экран Steam Deck" hidden>
+<div id="pad">Ведите пальцем: курсор<br>Касание: левая кнопка<br>Касание двумя пальцами: правая<br>Два пальца: прокрутка</div>
+<div class="row"><button class="hold" data-button="left">Левая</button><button class="hold" data-button="right">Правая</button></div>
+<p>Чтобы перетащить, держите «Левая» и ведите другим пальцем.</p>
+<div class="card" id="player" hidden><b id="plTitle"></b><p id="plArtist"></p><input type="range" id="plPos" aria-label="Перемотка" min="0" max="1" step="1"><div class="row"><button data-player="prev">Назад</button><button data-media="play" id="plPlay">Пауза</button><button data-player="next">Вперёд</button></div></div>
+<div class="keys">
+<button data-media="down">Тише</button><button data-media="up">Громче</button><button data-media="mute">Без звука</button><button data-media="play">Пауза</button>
+</div>
+<details><summary>Скорость</summary>
+<label class="sl">Курсор<input type="range" id="spMove" min="0.3" max="3" step="0.1" value="1"></label>
+<label class="sl">Прокрутка<input type="range" id="spScroll" min="0.3" max="3" step="0.1" value="1"></label>
+</details>
+</section>
+
+<section id="keys">
+<textarea id="kb" aria-label="Текст для Steam Deck" placeholder="Пишите здесь, текст сразу появится на Steam Deck" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></textarea>
+<div class="keys">
+<button data-key="Escape">Esc</button><button data-key="Tab">Tab</button><button data-key="Backspace" aria-label="Стереть">⌫</button><button data-key="Enter" class="main">Enter</button>
+<button data-key="Left" aria-label="Влево">←</button><button data-key="Up" aria-label="Вверх">↑</button><button data-key="Down" aria-label="Вниз">↓</button><button data-key="Right" aria-label="Вправо">→</button>
+</div>
+<div class="row"><button id="reset">Начать с чистого поля</button></div>
+<p>Сначала выберите поле ввода на Steam Deck. «Начать с чистого поля» очищает текст только здесь.</p>
+<details id="phr"><summary>Готовые фразы</summary>
+<div class="list" id="phrases"></div>
+<div class="row"><input type="text" id="phNew" aria-label="Новая фраза" placeholder="Новая фраза" maxlength="2000"><button id="phAdd" style="flex:0 0 auto">Добавить</button></div>
+<div class="row"><button id="phEdit" aria-pressed="false">Удалить фразы</button></div>
+</details>
+<details><summary>Сочетания клавиш</summary>
+<div class="keys">
+<button data-combo="ctrl+c">Ctrl+C</button><button data-combo="ctrl+v">Ctrl+V</button><button data-combo="ctrl+x">Ctrl+X</button><button data-combo="ctrl+z">Ctrl+Z</button>
+<button data-combo="ctrl+a">Ctrl+A</button><button data-combo="ctrl+s">Ctrl+S</button><button data-combo="alt+Tab">Alt+Tab</button><button data-combo="alt+F4">Alt+F4</button>
+<button data-combo="Home">Home</button><button data-combo="End">End</button><button data-combo="PageUp">PgUp</button><button data-combo="PageDown">PgDn</button>
+</div>
+<p>Своё сочетание: отметьте клавиши и введите букву или нажмите F1–F12.</p>
+<div class="keys"><button data-mod="ctrl" aria-pressed="false">Ctrl</button><button data-mod="shift" aria-pressed="false">Shift</button><button data-mod="alt" aria-pressed="false">Alt</button><button data-mod="meta" aria-pressed="false">Win</button></div>
+<div class="row"><input type="text" id="cKey" aria-label="Буква или цифра" placeholder="Буква" maxlength="1" autocapitalize="off" autocorrect="off" autocomplete="off"><button id="cGo">Нажать</button></div>
+<div class="keys k6" id="fkeys"></div>
+</details>
+</section>
+
+<section id="clip" hidden>
+<h2>С iPhone на Deck</h2>
+<button id="read" class="main" style="width:100%" hidden>Отправить буфер iPhone</button>
+<textarea id="paste" aria-label="Текст для буфера Steam Deck" placeholder="Нажмите и выберите «Вставить»: текст сразу попадёт в буфер Steam Deck"></textarea>
+<div class="row"><button id="send">Отправить в буфер Deck</button></div>
+<h2>С Deck на iPhone</h2>
+<div id="deck">Загрузка…</div>
+<div class="row"><button id="copy" class="main">Скопировать на iPhone</button></div>
+</section>
+
+<section id="photo" hidden>
+<h2>С iPhone на Deck</h2>
+<label class="pick main">Отправить фото и видео<input id="files" type="file" accept="image/*,video/*" multiple></label>
+<progress id="bar" max="1" value="0" hidden></progress>
+<p id="upinfo" role="status">Фото и видео сохраняются в папку «Pictures/iPhone».</p>
+<h2>Файлы на Deck</h2>
+<p id="where"></p>
+<div class="list" id="files2"></div>
+<label class="pick" id="hereBox" style="margin-top:8px" hidden>Отправить файлы в эту папку<input id="here" type="file" multiple></label>
+<h2>Последние снимки и картинки</h2>
+<div id="grid"></div>
+<p id="noph" hidden>На Steam Deck пока нет снимков экрана и картинок.</p>
+</section>
+
+<section id="play" hidden>
+<div id="run"></div>
+<div class="card" id="dl" hidden><b id="dlName"></b><progress id="dlBar" max="100" value="0"></progress><p id="dlInfo"></p><div class="row"><button id="dlBtn"></button></div></div>
+<div class="row" style="margin:0 0 10px"><input type="text" id="find" aria-label="Поиск игры" placeholder="Поиск" autocorrect="off"><button id="favBtn" aria-pressed="false" style="flex:0 0 auto">Избранное</button></div>
+<div id="games"></div>
+<p id="gInfo">Загрузка…</p>
+<details id="nt"><summary>Заметки к играм</summary>
+<select id="ntGame" aria-label="Игра"></select>
+<textarea id="ntText" aria-label="Заметка" placeholder="Коды, квесты, координаты…" maxlength="50000" style="min-height:180px"></textarea>
+<p id="ntInfo" role="status">Сохраняется сама, видна на всех ваших телефонах.</p>
+</details>
+<details id="sv"><summary>Сохранения игр</summary>
+<p id="svInfo" role="status">Загрузка…</p>
+<div class="list" id="saves"></div>
+<input id="svFile" type="file" accept=".zip,application/zip" hidden>
+</details>
+</section>
+
+<section id="sys" hidden>
+<div class="stats" id="stats"></div>
+<div class="row"><button id="spBtn">Проверить скорость Wi-Fi</button></div>
+<p id="spInfo" role="status">Скорость между телефоном и Deck, не интернета.</p>
+<h2>Яркость экрана</h2>
+<input type="range" id="bright" aria-label="Яркость экрана" min="0.05" max="1" step="0.01">
+<h2>Звук идёт через</h2>
+<div class="wrap" id="outs"></div>
+<h2>Сон</h2>
+<div class="row"><button id="awake" aria-pressed="false">Не спать</button></div>
+<p>«Не спать» держит экран включённым и расходует батарею. Выключится сам при перезапуске Deck.</p>
+<div class="wrap" id="timers"><button data-min="15">15 мин</button><button data-min="30">30 мин</button><button data-min="60">1 час</button><button data-min="120">2 часа</button><button data-min="0">Отменить</button></div>
+<p id="tInfo" role="status"></p>
+<h2>Открыть ссылку на Deck</h2>
+<div class="row"><input type="url" id="url" aria-label="Ссылка" placeholder="Вставьте ссылку" autocapitalize="off" autocorrect="off"><button id="go" class="main" style="flex:0 0 auto">Открыть</button></div>
+<h2>Экран</h2>
+<button id="snap" style="width:100%">Сделать снимок экрана</button>
+<h2>Питание</h2>
+<div class="keys" style="grid-template-columns:repeat(3,1fr)"><button data-power="suspend">Сон</button><button data-power="restart">Перезагрузка</button><button data-power="shutdown" class="danger">Выключить</button></div>
+<p>Включить или разбудить Deck с телефона нельзя.</p>
+<details id="ds"><summary>Что занимает место</summary>
+<p id="dsInfo" role="status">Считаю…</p>
+<div id="dsBody"></div>
+<div class="row"><button id="dsAgain">Посчитать заново</button></div>
+</details>
+<details id="ad" hidden><summary>Постоянный адрес</summary>
+<p>Сейчас страница открыта по IP, а он может смениться. По имени она будет открываться всегда. Если не откроется, вернитесь назад.</p>
+<div class="list"><a id="adLink" style="justify-content:center"></a></div>
+</details>
+<details id="dv"><summary>Подключённые телефоны</summary>
+<div class="list" id="devs"></div>
+<p>Отключённому телефону понадобится новый QR-код. Остальные продолжат работать.</p>
+<div class="row"><button id="mkKey">Ключ для «Быстрых команд»</button></div>
+<p id="keyOut" style="overflow-wrap:anywhere;-webkit-user-select:all;user-select:all"></p>
+</details>
+</section>
+
+<dialog id="ask"><p id="askText" style="color:var(--text);font-size:17px"></p><div class="row"><button id="askNo">Отмена</button><button id="askYes" class="main"></button></div></dialog>
+<dialog id="view"><img id="big" alt=""><p>Нажмите на фото и удерживайте, затем выберите «Сохранить в Фото».</p><div class="row"><button id="close">Закрыть</button></div></dialog>
+
+<script>
+// Тексты в коде русские; на телефонах с другим языком берётся перевод из EN.
+const EN = {
+"Подключение…": "Connecting…",
+"Тачпад": "Touchpad",
+"Клавиатура": "Keyboard",
+"Буфер": "Clipboard",
+"Файлы": "Files",
+"Игры": "Games",
+"Показать экран Deck": "Show Deck screen",
+"Скрыть экран Deck": "Hide Deck screen",
+"Ведите пальцем: курсор": "Drag: move the cursor",
+"Касание: левая кнопка": "Tap: left click",
+"Касание двумя пальцами: правая": "Two-finger tap: right click",
+"Два пальца: прокрутка": "Two fingers: scroll",
+"Левая": "Left",
+"Правая": "Right",
+"Чтобы перетащить, держите «Левая» и ведите другим пальцем.": "To drag, hold “Left” and move another finger.",
+"Назад": "Back",
+"Пауза": "Pause",
+"Вперёд": "Next",
+"Тише": "Quieter",
+"Громче": "Louder",
+"Без звука": "Mute",
+"Скорость": "Speed",
+"Курсор": "Cursor",
+"Прокрутка": "Scrolling",
+"Начать с чистого поля": "Start with an empty field",
+"Сначала выберите поле ввода на Steam Deck. «Начать с чистого поля» очищает текст только здесь.": "First select a text field on the Steam Deck. “Start with an empty field” clears the text only here.",
+"Готовые фразы": "Saved phrases",
+"Добавить": "Add",
+"Удалить фразы": "Delete phrases",
+"Сочетания клавиш": "Key combinations",
+"Своё сочетание: отметьте клавиши и введите букву или нажмите F1–F12.": "Custom: select modifiers, then type a letter or press F1–F12.",
+"Нажать": "Press",
+"С iPhone на Deck": "Phone to Deck",
+"Отправить буфер iPhone": "Send phone clipboard",
+"Отправить в буфер Deck": "Send to Deck clipboard",
+"С Deck на iPhone": "Deck to phone",
+"Загрузка…": "Loading…",
+"Скопировать на iPhone": "Copy to phone",
+"Отправить фото и видео": "Send photos and videos",
+"Фото и видео сохраняются в папку «Pictures/iPhone».": "Photos and videos are saved to “Pictures/iPhone”.",
+"Файлы на Deck": "Files on the Deck",
+"Отправить файлы в эту папку": "Send files to this folder",
+"Последние снимки и картинки": "Recent screenshots and pictures",
+"На Steam Deck пока нет снимков экрана и картинок.": "There are no screenshots or pictures on the Steam Deck yet.",
+"Избранное": "Favorites",
+"Заметки к играм": "Game notes",
+"Сохраняется сама, видна на всех ваших телефонах.": "Saved automatically and visible on all your phones.",
+"Сохранения игр": "Game saves",
+"Проверить скорость Wi-Fi": "Test Wi-Fi speed",
+"Скорость между телефоном и Deck, не интернета.": "Speed between the phone and the Deck, not the internet.",
+"Яркость экрана": "Screen brightness",
+"Звук идёт через": "Sound output",
+"Сон": "Sleep",
+"Не спать": "Keep awake",
+"«Не спать» держит экран включённым и расходует батарею. Выключится сам при перезапуске Deck.": "“Keep awake” leaves the screen on and uses battery. It turns off when the Deck restarts.",
+"15 мин": "15 min",
+"30 мин": "30 min",
+"1 час": "1 hour",
+"2 часа": "2 hours",
+"Отменить": "Cancel",
+"Открыть ссылку на Deck": "Open a link on the Deck",
+"Открыть": "Open",
+"Экран": "Screen",
+"Сделать снимок экрана": "Take a screenshot",
+"Питание": "Power",
+"Перезагрузка": "Restart",
+"Выключить": "Shut down",
+"Включить или разбудить Deck с телефона нельзя.": "The Deck cannot be turned on or woken from the phone.",
+"Что занимает место": "What is using space",
+"Считаю…": "Calculating…",
+"Посчитать заново": "Calculate again",
+"Постоянный адрес": "Permanent address",
+"Сейчас страница открыта по IP, а он может смениться. По имени она будет открываться всегда. Если не откроется, вернитесь назад.": "This page is open by IP address, which can change. The name always stays the same. If it does not open, go back.",
+"Подключённые телефоны": "Paired phones",
+"Отключённому телефону понадобится новый QR-код. Остальные продолжат работать.": "A removed phone needs a new QR code. The others keep working.",
+"Ключ для «Быстрых команд»": "Key for Shortcuts",
+"Отмена": "Cancel",
+"Нажмите на фото и удерживайте, затем выберите «Сохранить в Фото».": "Touch and hold the picture, then choose “Save to Photos”.",
+"Закрыть": "Close",
+"Экран Steam Deck": "Steam Deck screen",
+"Перемотка": "Seek",
+"Текст для Steam Deck": "Text for the Steam Deck",
+"Пишите здесь, текст сразу появится на Steam Deck": "Type here, the text appears on the Steam Deck right away",
+"Стереть": "Backspace",
+"Влево": "Left",
+"Вверх": "Up",
+"Вниз": "Down",
+"Вправо": "Right",
+"Новая фраза": "New phrase",
+"Буква или цифра": "Letter or digit",
+"Буква": "Letter",
+"Текст для буфера Steam Deck": "Text for the Steam Deck clipboard",
+"Нажмите и выберите «Вставить»: текст сразу попадёт в буфер Steam Deck": "Tap and choose “Paste”: the text goes straight to the Steam Deck clipboard",
+"Поиск игры": "Find a game",
+"Поиск": "Search",
+"Игра": "Game",
+"Заметка": "Note",
+"Коды, квесты, координаты…": "Codes, quests, coordinates…",
+"Ссылка": "Link",
+"Вставьте ссылку": "Paste a link",
+"Подключено": "Connected",
+"Нет связи с Deck": "Cannot reach the Deck",
+"Ошибка ": "Error ",
+"Звук выключен": "Sound is muted",
+"Громкость {}%": "Volume {}%",
+"Воспроизведение": "Playing",
+"Нажата пауза": "Pause pressed",
+"Введите букву": "Type a letter",
+"Готово": "Done",
+"Удалить": "Delete",
+"Буфер пуст": "Clipboard is empty",
+"Отправлено в буфер Deck": "Sent to Deck clipboard",
+"iPhone не дал прочитать буфер": "The phone did not allow reading the clipboard",
+"Скопировано на iPhone": "Copied to phone",
+"Не удалось скопировать": "Could not copy",
+"Связь прервалась": "Connection lost",
+"Отправка {} из {}. Не закрывайте страницу.": "Sending {} of {}. Keep this page open.",
+"Готово, отправлено файлов: {}. Папка «{}».": "Done, files sent: {}. Folder “{}”.",
+"Отправлено {} из {}. {}.": "Sent {} of {}. {}.",
+"Б": "B",
+"КБ": "KB",
+"МБ": "MB",
+"ГБ": "GB",
+"ТБ": "TB",
+" (показаны первые 1000)": " (first 1000 shown)",
+"Нажмите на файл, чтобы скачать его на iPhone.": "Tap a file to download it to the phone.",
+"папка ›": "folder ›",
+"‹ Назад": "‹ Back",
+"Папка пуста": "The folder is empty",
+"Играть": "Play",
+"{} ч {} мин": "{} h {} min",
+"{} мин": "{} min",
+"{} с": "{} s",
+"Запущено ": "Running for ",
+". Игра не закрывается.": ". The game is not closing.",
+"Завершить принудительно": "Force quit",
+"Закрыть игру": "Close game",
+"Закрыть «{}»? Несохранённое пропадёт.": "Close “{}”? Unsaved progress will be lost.",
+"Закрываю игру": "Closing the game",
+"Загрузки Steam": "Steam downloads",
+"Загрузки на паузе": "Downloads are paused",
+"{}%, {}/с": "{}%, {}/s",
+", осталось {}": ", {} left",
+"Продолжить загрузки": "Resume downloads",
+"Поставить на паузу": "Pause downloads",
+"Скачайте архив на iPhone или верните его на Deck. Текущие сохранения перед заменой копируются в «Documents/Phone Bridge Saves».": "Download an archive to the phone or restore it to the Deck. Current saves are copied to “Documents/Phone Bridge Saves” before they are replaced.",
+"Сохранения не найдены.": "No saves found.",
+"{}, изменены {}": "{}, changed {}",
+"Скачать": "Download",
+"Готовлю архив…": "Preparing the archive…",
+"Вернуть": "Restore",
+"Заменить сохранения «{}» файлами из архива? Текущие будут скопированы.": "Replace the saves of “{}” with files from the archive? The current ones will be copied first.",
+"Заменить": "Replace",
+"Отправляю и проверяю архив…": "Sending and checking the archive…",
+"Готово, восстановлено файлов: {}.": "Done, files restored: {}.",
+" Прежние: «{}».": " Previous saves: “{}”.",
+"Deck уснёт через {}.": "The Deck will sleep in {}.",
+"Таймер сна выключен.": "The sleep timer is off.",
+" (этот)": " (this one)",
+"был ": "seen ",
+" · Отключить": " · Remove",
+"Отключить этот телефон? Понадобится новый QR-код.": "Remove this phone? It will need a new QR code.",
+"Отключить «{}»?": "Remove “{}”?",
+"Отключить": "Remove",
+"Показывается один раз, скопируйте: ": "Shown only once, copy it: ",
+"Отметьте любимые игры: они будут первыми. Затем снова нажмите «Избранное».": "Tap your favorite games to put them first. Then press “Favorites” again.",
+"Нажмите на игру, чтобы запустить её на Deck.": "Tap a game to start it on the Deck.",
+"Игры не найдены.": "No games found.",
+"Запустить «{}» на Deck?": "Start “{}” on the Deck?",
+"Запустить": "Start",
+"Запускаю игру": "Starting the game",
+"Сохранено.": "Saved.",
+"Не сохранено: ": "Not saved: ",
+"Сохраняю…": "Saving…",
+"Считаю, это займёт до минуты…": "Calculating, this can take up to a minute…",
+" · Удалить": " · Delete",
+"В корзину": "Move to trash",
+"Кэш удалённых игр": "Cache of removed games",
+"Можно удалять: если вернёте игру, Steam создаст его заново.": "Safe to delete: Steam creates it again if you reinstall the game.",
+"Удалить кэш «{}»?": "Delete the cache of “{}”?",
+"Данные удалённых игр": "Data of removed games",
+"Здесь могут быть сохранения. Перед удалением они копируются в «Documents/Phone Bridge Saves».": "May contain saves. They are copied to “Documents/Phone Bridge Saves” before deletion.",
+"Удалить данные «{}»? Найденные сохранения будут скопированы.": "Delete the data of “{}”? Any saves found will be copied first.",
+"Папки без игры": "Folders without a game",
+"Остались после удаления игр, внутри могут быть моды. Уйдут в корзину.": "Left behind by removed games and may contain mods. They go to the trash.",
+"Переместить «{}» в корзину?": "Move “{}” to the trash?",
+"Игры Steam": "Steam games",
+"Удаление нужно будет подтвердить на экране Deck.": "You will need to confirm the removal on the Deck.",
+"Открыть на Deck удаление «{}»?": "Open the uninstall dialog for “{}” on the Deck?",
+"Большие папки": "Large folders",
+"Только для просмотра.": "View only.",
+"Проверяю…": "Testing…",
+"С Deck на телефон {} Мбит/с, обратно {} Мбит/с.": "Deck to phone {} Mbit/s, phone to Deck {} Mbit/s.",
+"Проверка не удалась.": "The test failed.",
+"Заряд": "Battery",
+"от сети": "plugged in",
+"от батареи": "on battery",
+"Температура": "Temperature",
+"видео {}°": "GPU {}°",
+"Процессор": "CPU",
+"видео {}%": "GPU {}%",
+"Память": "Memory",
+"из ": "of ",
+"Свободно": "Free space",
+"отличный": "excellent",
+"хороший": "good",
+"слабый": "weak",
+"плохой": "poor",
+"до {} Мбит/с": "up to {} Mbit/s",
+"Вентилятор": "Fan",
+"стоит": "stopped",
+"об/мин": "rpm",
+"Открываю на Deck": "Opening on the Deck",
+"Делаю снимок…": "Taking a screenshot…",
+"Снимок готов": "Screenshot is ready",
+"Перевести Deck в сон?": "Put the Deck to sleep?",
+"Перезагрузить Deck? Несохранённое в играх пропадёт.": "Restart the Deck? Unsaved progress in games will be lost.",
+"Перезагрузить": "Restart",
+"Выключить Deck? Несохранённое в играх пропадёт.": "Shut down the Deck? Unsaved progress in games will be lost.",
+"Команда отправлена": "Command sent",
+"Не найден ни рабочий стол KDE, ни игровой режим": "Neither the KDE desktop nor Game Mode was found",
+"Не удалось записать буфер обмена": "Could not write to the clipboard",
+"Нет доступа к виртуальной клавиатуре: {}": "No access to the virtual keyboard: {}",
+"Неизвестная клавиша": "Unknown key",
+"Ошибка ввода: {}": "Input error: {}",
+"Нет доступа к виртуальной мыши: {}": "No access to the virtual mouse: {}",
+"Неизвестное действие": "Unknown action",
+"Неверное число": "Invalid number",
+"Не удалось изменить громкость": "Could not change the volume",
+"Заряд {}%: подключите зарядку": "Battery {}%: plug in the charger",
+"Deck перегревается: {}°": "The Deck is overheating: {}°",
+"На Deck осталось меньше 10 ГБ": "Less than 10 GB left on the Deck",
+"Слабый сигнал Wi-Fi на Deck": "Weak Wi-Fi signal on the Deck",
+"{} не запущен": "{} is not running",
+"Домашняя папка": "Home folder",
+"Эта папка недоступна": "This folder is not available",
+"Не удалось открыть папку: {}": "Could not open the folder: {}",
+"Не удалось сделать снимок экрана": "Could not take a screenshot",
+"Это не похоже на ссылку": "This does not look like a link",
+"KDE не отвечает: {}": "KDE is not responding: {}",
+"Приложение {}": "App {}",
+"Игра уже закрыта": "The game is already closed",
+"Сохранения не найдены": "No saves found",
+"На Steam Deck мало места": "Not enough space on the Steam Deck",
+"Сначала закройте игру": "Close the game first",
+"Сначала запустите игру хотя бы один раз": "Start the game at least once first",
+"Это не архив сохранений Phone Bridge": "This is not a Phone Bridge save archive",
+"Это сохранения другой игры: {}": "These saves belong to another game: {}",
+"В архиве есть папка, которой нет у этой игры на Deck": "The archive has a folder that this game does not have on the Deck",
+"Архив повреждён или небезопасен": "The archive is damaged or unsafe",
+"Архив пуст": "The archive is empty",
+"Архив повреждён": "The archive is damaged",
+"Не удалось получить картинку экрана": "Could not capture the screen",
+"Сейчас ничего не играет": "Nothing is playing",
+"Без названия": "Untitled",
+"Плеер не отвечает: {}": "The player is not responding: {}",
+"Не удалось переключить звук": "Could not switch the sound output",
+"Динамики": "Speakers",
+"Наушники": "Headphones",
+"Устройство не найдено": "Device not found",
+"Не удалось изменить яркость": "Could not change the brightness",
+"Слишком много телефонов: удалите лишние": "Too many phones: remove some",
+"Телефон не найден": "Phone not found",
+"Не все библиотеки Steam доступны: вставьте карту памяти": "Not all Steam libraries are available: insert the memory card",
+"Не удалось прочитать список игр Steam": "Could not read the Steam game list",
+"Не удалось прочитать список сторонних игр": "Could not read the list of non-Steam games",
+"Не удалось посчитать место": "Could not calculate disk usage",
+"Эта папка уже удалена или снова нужна игре": "This folder was already deleted or a game needs it again",
+"Не удалось переместить в корзину": "Could not move to the trash",
+"Папка в корзине. Место освободится, когда вы её очистите.": "The folder is in the trash. Empty the trash to free the space.",
+"Сохранения скопированы: {}": "Saves copied: {}",
+"Удалено": "Deleted",
+"Слишком большой текст": "The text is too large",
+"Не найдено": "Not found",
+"Отсканируйте QR-код на Steam Deck ещё раз": "Scan the QR code on the Steam Deck again",
+"Неверный запрос": "Invalid request",
+"Ошибка на Steam Deck": "Error on the Steam Deck",
+"Нужен текст": "Text is required",
+"Слишком длинный текст: отправьте его через буфер обмена": "The text is too long: send it through the clipboard",
+"Неизвестен размер файла": "Unknown file size",
+"Папка не найдена": "Folder not found",
+"В эту папку нельзя записывать": "This folder is read-only",
+"Слишком много файлов с таким именем": "Too many files with this name",
+"Фото не найдено": "Picture not found",
+"Устройство": "Device",
+"Устройство {}": "Device {}",
+"Быстрые команды": "Shortcuts",
+"Быстрые команды {}": "Shortcuts {}",
+"Заметка слишком длинная": "The note is too long",
+"Игра не найдена": "Game not found",
+"Подтвердите удаление на экране Deck": "Confirm the removal on the Deck",
+"Неверный размер": "Invalid size",
+"Нет обложки": "No cover",
+"Файл не найден": "File not found",
+"Слишком много фраз или слишком длинная фраза": "Too many phrases or a phrase is too long"
+};
+const LANG = /^(ru|uk|be|kk)/i.test(navigator.language) ? 'ru' : navigator.language || 'en';
+function _(s, ...v) {
+  const key = typeof s === 'string' ? s : s.join('{}');
+  let i = 0;
+  return (LANG === 'ru' ? key : EN[key] ?? key).replace(/\{\}/g, () => v.length ? v[i++] : '{}');
+}
+// Сообщения сервера: точное совпадение или шаблон с подстановкой.
+const PATTERNS = Object.keys(EN).filter(k => k.includes('{}')).map(k => [new RegExp('^' + k.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*)') + '$', 's'), k]);
+function srv(s) {
+  if (LANG === 'ru' || !s || !/[а-яё]/i.test(s)) return s;
+  if (EN[s]) return EN[s];
+  for (const [re, k] of SERVER) { const m = s.match(re); if (m) return _(k.split('{}'), ...m.slice(1)); }
+  return s;
+}
+const SERVER = PATTERNS.filter(([, k]) => /^(Нет доступа|Ошибка ввода|Заряд|Deck перегр|Не удалось|KDE|Приложение|Это сохранения|Плеер|Сохранения скоп|Устройство|Быстрые|\{\} не запущен)/.test(k));
+if (LANG !== 'ru') {
+  document.documentElement.lang = 'en';
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) { const n = walk.currentNode, t = n.data.trim(); if (n.parentNode.tagName !== 'SCRIPT' && EN[t]) n.data = n.data.replace(t, EN[t]); }
+  for (const a of ['placeholder', 'aria-label', 'alt']) document.querySelectorAll(`[${a}]`).forEach(e => { const t = e.getAttribute(a); if (EN[t]) e.setAttribute(a, EN[t]); });
+}
+
+const $ = id => document.getElementById(id);
+const store = (k, v) => { try { if (v === undefined) return localStorage[k]; localStorage[k] = v; } catch {} };
+// У каждого телефона свой ключ: код из QR один раз обменивается на него.
+let token = store('device') || '', pairing = null;
+// Переход с IP на имя: у нового адреса своя память, поэтому ключ и настройки передаём в ссылке.
+if (!token && location.hash.startsWith('#dev:')) {
+  const [t, f, a, b] = location.hash.slice(5).split('~');
+  token = t; store('device', t);
+  if (/^[\d,]+$/.test(f)) store('favs', f);
+  if (+a) store('spMove', +a); if (+b) store('spScroll', +b);
+}
+function pair() {
+  return pairing ??= (async () => {
+    const code = location.hash.slice(1) || store('token') || '';
+    const r = await fetch('/api/pair', {method: 'POST', headers: {'X-Token': code}});
+    const d = await r.json();
+    if (!r.ok) throw Error(srv(d.error));
+    token = d.token; store('device', token);
+  })().finally(() => pairing = null);
+}
+let tab = 'keys', deckText = '', noteTimer;
+
+function state(text, bad) { $('state').textContent = text; $('state').className = bad ? 'bad' : ''; }
+function note(text) { state(text); clearTimeout(noteTimer); noteTimer = setTimeout(() => state(_('Подключено')), 2500); }
+
+async function api(path, opt = {}) {
+  let r;
+  const go = () => fetch('/api/' + path, {...opt, headers: {'X-Token': token, ...opt.headers}});
+  try {
+    const used = token;
+    r = used ? await go() : null;
+    if (!r || r.status === 401) { if (token === used) await pair(); r = await go(); }
+  } catch (e) { throw e instanceof TypeError ? Error(_('Нет связи с Deck')) : e; }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(srv(data.error) || _('Ошибка ') + r.status);
+  return data;
+}
+const post = (path, data) => api(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+const show = e => { clearTimeout(noteTimer); state(e.message, true); };
+
+// ---- клавиатура: запросы строго по очереди, быстрый набор склеивается ----
+const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('ru', {granularity: 'grapheme'}) : null;
+const split = s => seg ? Array.from(seg.segment(s), x => x.segment) : Array.from(s);
+let sent = [], queue = [], busy = false;
+function push(item) {
+  const last = queue[queue.length - 1];
+  if (item.key || !last || last.key) queue.push(item);
+  else {
+    const have = split(last.text), cut = Math.min(item.back, have.length);
+    last.text = have.slice(0, have.length - cut).join('') + item.text;
+    last.back += item.back - cut;
+  }
+  pump();
+}
+async function pump() {
+  if (busy) return;
+  busy = true;
+  while (queue.length) {
+    const item = queue.shift();
+    try { await (item.key ? post('key', item) : post('type', item)); state(_('Подключено')); }
+    catch (e) { show(e); queue = []; sent = split($('kb').value); }
+  }
+  busy = false;
+}
+function sync() {
+  const now = split($('kb').value);
+  let p = 0;
+  while (p < now.length && p < sent.length && now[p] === sent[p]) p++;
+  if (p < now.length || p < sent.length) push({back: sent.length - p, text: now.slice(p).join('')});
+  sent = now;
+  if (now.some(c => c.includes('\n'))) clearKb();
+}
+function clearKb() { $('kb').value = ''; sent = []; }
+$('kb').addEventListener('input', sync);
+$('kb').addEventListener('keydown', e => { if (e.key === 'Backspace' && !$('kb').value) push({key: 'Backspace'}); });
+$('reset').onclick = () => { clearKb(); $('kb').focus(); };
+document.querySelectorAll('[data-key]').forEach(b => {
+  b.addEventListener('pointerdown', e => e.preventDefault()); // не прятать клавиатуру телефона
+  b.addEventListener('mousedown', e => e.preventDefault());
+  b.onclick = () => {
+    const key = b.dataset.key;
+    if (key === 'Backspace' && $('kb').value) { $('kb').value = split($('kb').value).slice(0, -1).join(''); return sync(); }
+    push({key});
+    if (key !== 'Backspace') clearKb(); // курсор на Deck сдвинулся, старый текст больше не правим
+  };
+});
+
+// ---- тачпад: пока один запрос в пути, движения складываются в следующий ----
+let mq = [], mbusy = false;
+function mouse(a) {
+  const last = mq[mq.length - 1];
+  if (last && last.do === a.do && (a.do === 'move' || a.do === 'scroll')) { last.x += a.x; last.y += a.y; }
+  else mq.push(a);
+  mpump();
+}
+async function mpump() {
+  if (mbusy) return;
+  mbusy = true;
+  while (mq.length) {
+    const batch = mq.splice(0, 100);
+    try { await post('mouse', batch); if ($('state').className) state(_('Подключено')); }
+    catch (e) { show(e); mq = mq.filter(a => a.do === 'up'); if (!batch.some(a => a.do === 'up')) continue; break; }
+  }
+  mbusy = false;
+}
+const pad = $('pad'), fingers = new Map();
+let most = 0, moved = 0, began = 0;
+pad.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  try { pad.setPointerCapture(e.pointerId); } catch {}
+  if (!fingers.size) { most = 0; moved = 0; began = e.timeStamp; }
+  fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  most = Math.max(most, fingers.size); pad.classList.add('on');
+});
+pad.addEventListener('pointermove', e => {
+  const f = fingers.get(e.pointerId);
+  if (!f) return;
+  const x = e.clientX - f[0], y = e.clientY - f[1];
+  f[0] = e.clientX; f[1] = e.clientY; moved += Math.hypot(x, y);
+  if (moved < 6) return; // дрожание пальца при касании
+  if (most === 1) { const k = 1.4 + Math.min(Math.hypot(x, y) / 12, 1.6); const s = +$('spMove').value; mouse({do: 'move', x: x * k * s, y: y * k * s}); }
+  else { const s = 4 * $('spScroll').value / fingers.size; mouse({do: 'scroll', x: -x * s, y: y * s}); }
+});
+function lift(e) {
+  if (!fingers.delete(e.pointerId) || fingers.size) return;
+  pad.classList.remove('on');
+  if (e.type === 'pointerup' && moved < 6 && e.timeStamp - began < 350 && most < 3) mouse({do: 'click', button: most === 2 ? 'right' : 'left'});
+}
+pad.addEventListener('pointerup', lift); pad.addEventListener('pointercancel', lift);
+pad.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
+const held = new Set();
+function letGo(name) { if (held.delete(name)) mouse({do: 'up', button: name}); document.querySelector(`[data-button=${name}]`).classList.remove('on'); }
+document.querySelectorAll('[data-button]').forEach(b => {
+  const name = b.dataset.button;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} held.add(name); b.classList.add('on'); mouse({do: 'down', button: name}); });
+  b.addEventListener('pointerup', () => letGo(name)); b.addEventListener('pointercancel', () => letGo(name));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', e => { if (e.detail === 0) mouse({do: 'click', button: name}); }); // VoiceOver и внешняя клавиатура
+});
+setInterval(() => { if (held.size) mouse({do: 'hold'}); }, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) [...held].forEach(letGo); });
+
+document.querySelectorAll('[data-media]').forEach(b => b.onclick = async () => {
+  try {
+    const r = await post('media', {action: b.dataset.media});
+    note('volume' in r ? (r.muted ? _('Звук выключен') : _`Громкость ${r.volume}%`) : ({paused: _('Пауза'), playing: _('Воспроизведение')}[r.state] || _('Нажата пауза')));
+  } catch (e) { show(e); }
+});
+
+for (const id of ['spMove', 'spScroll']) { if (store(id)) $(id).value = store(id); $(id).oninput = () => store(id, $(id).value); }
+
+function ask(text, yes) {
+  return new Promise(ok => {
+    let result = false;
+    $('askText').textContent = text; $('askYes').textContent = yes;
+    $('askYes').onclick = () => { result = true; $('ask').close(); };
+    $('askNo').onclick = () => $('ask').close();
+    $('ask').addEventListener('close', () => ok(result), {once: true});
+    $('ask').showModal();
+  });
+}
+
+// ---- сочетания и фразы ----
+const mods = new Set();
+function combo(key, list) { push({key, mods: list, combo: true}); clearKb(); }
+function custom(key) {
+  combo(key, [...mods]); mods.clear();
+  document.querySelectorAll('[data-mod]').forEach(b => b.setAttribute('aria-pressed', false));
+}
+document.querySelectorAll('[data-combo]').forEach(b => b.onclick = () => { const p = b.dataset.combo.split('+'); combo(p.pop(), p); });
+document.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => {
+  const m = b.dataset.mod; mods.has(m) ? mods.delete(m) : mods.add(m); b.setAttribute('aria-pressed', mods.has(m));
+});
+$('cGo').onclick = () => { const k = $('cKey').value; if (!k.trim()) return note(_('Введите букву')); custom(k); $('cKey').value = ''; };
+for (let i = 1; i <= 12; i++) { const b = document.createElement('button'); b.textContent = 'F' + i; b.onclick = () => custom('F' + i); $('fkeys').append(b); }
+
+let phrases = [], editing = false;
+function drawPhrases() {
+  $('phEdit').hidden = !phrases.length;
+  $('phEdit').textContent = editing ? _('Готово') : _('Удалить фразы');
+  $('phrases').replaceChildren(...phrases.map((t, i) => {
+    const b = document.createElement('button'), n = document.createElement('span');
+    n.className = 'n'; n.textContent = t; b.append(n);
+    if (editing) { const x = document.createElement('small'); x.className = 'danger'; x.textContent = _('Удалить'); b.append(x); }
+    b.onclick = () => editing ? savePhrases(phrases.filter((_, j) => j !== i)) : (clearKb(), push({back: 0, text: t}));
+    return b;
+  }));
+}
+async function loadPhrases() { try { phrases = await api('phrases'); drawPhrases(); } catch (e) { show(e); } }
+async function savePhrases(list) { try { phrases = await post('phrases', list); if (!phrases.length) editing = false; drawPhrases(); return true; } catch (e) { show(e); } }
+$('phAdd').onclick = async () => { const t = $('phNew').value.trim(); if (t && await savePhrases([...phrases, t])) $('phNew').value = ''; };
+$('phEdit').onclick = () => { editing = !editing; drawPhrases(); };
+$('phr').addEventListener('toggle', () => { if ($('phr').open) loadPhrases(); });
+
+// ---- буфер обмена ----
+async function sendClip(text) {
+  if (!text) return note(_('Буфер пуст'));
+  try { await post('clipboard', {text}); note(_('Отправлено в буфер Deck')); $('paste').value = ''; refreshClip(); }
+  catch (e) { show(e); }
+}
+async function refreshClip() {
+  try {
+    const {text} = await api('clipboard');
+    if (text !== deckText || !$('deck').dataset.ready) {
+      deckText = text; $('deck').dataset.ready = 1;
+      $('deck').textContent = !text ? _('Буфер пуст') : text.length > 5000 ? text.slice(0, 5000) + '…' : text;
+    }
+    if ($('state').className) state(_('Подключено'));
+  } catch (e) { show(e); }
+}
+$('paste').addEventListener('paste', () => setTimeout(() => sendClip($('paste').value)));
+$('send').onclick = () => sendClip($('paste').value);
+if (window.isSecureContext && navigator.clipboard && navigator.clipboard.readText) {
+  $('read').hidden = false;
+  $('read').onclick = async () => {
+    let text;
+    try { text = await navigator.clipboard.readText(); } catch { return show(Error(_('iPhone не дал прочитать буфер'))); }
+    sendClip(text);
+  };
+}
+$('copy').onclick = () => {
+  if (!deckText) return note(_('Буфер пуст'));
+  // execCommand работает и без HTTPS, в отличие от navigator.clipboard
+  const t = document.createElement('textarea');
+  t.value = deckText; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0';
+  document.body.append(t); t.focus({preventScroll: true}); t.setSelectionRange(0, t.value.length);
+  const ok = document.execCommand('copy'); t.remove();
+  ok ? note(_('Скопировано на iPhone')) : show(Error(_('Не удалось скопировать')));
+};
+
+// ---- фото ----
+function upload(file, progress, dir) {
+  return new Promise((ok, bad) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', '/api/upload?name=' + encodeURIComponent(file.name || 'photo.jpg') + (dir ? '&dir=' + encodeURIComponent(dir) : ''));
+    x.setRequestHeader('X-Token', token);
+    x.setRequestHeader('Content-Type', 'application/octet-stream');
+    x.upload.onprogress = e => e.lengthComputable && progress(e.loaded / e.total);
+    x.onload = () => { if (x.status === 200) return ok(); let m; try { m = JSON.parse(x.responseText).error; } catch {} bad(Error(srv(m) || _('Ошибка ') + x.status)); };
+    x.onerror = () => bad(Error(_('Связь прервалась')));
+    x.send(file);
+  });
+}
+async function sendFiles(input, dir) {
+  const list = [...input.files]; let done = 0;
+  if (!list.length) return;
+  $('bar').hidden = false; $('files').disabled = $('here').disabled = true;
+  $('upinfo').scrollIntoView({block: 'center'});
+  try {
+    for (const f of list) {
+      $('upinfo').textContent = _`Отправка ${done + 1} из ${list.length}. Не закрывайте страницу.`;
+      await upload(f, p => $('bar').value = (done + p) / list.length, dir);
+      done++;
+    }
+    $('upinfo').textContent = _`Готово, отправлено файлов: ${done}. Папка «${dir ? dir.split('/').pop() : 'Pictures/iPhone'}».`;
+  } catch (e) { $('upinfo').textContent = _`Отправлено ${done} из ${list.length}. ${e.message}.`; show(e); }
+  $('bar').hidden = true; $('files').disabled = $('here').disabled = false; input.value = '';
+  loadPhotos(); if (dir) openDir(folder);
+}
+$('files').onchange = () => sendFiles($('files'));
+$('here').onchange = () => sendFiles($('here'), folder);
+
+// ---- файлы ----
+let folder = '';
+const size = n => { const u = [_('Б'), _('КБ'), _('МБ'), _('ГБ'), _('ТБ')]; let i = 0; while (n >= 1000 && i < 4) { n /= 1000; i++; } return (i && n < 10 ? n.toFixed(1).replace('.', LANG === 'ru' ? ',' : '.') : Math.round(n)) + ' ' + u[i]; };
+function row(tag, name, right) {
+  const e = document.createElement(tag), n = document.createElement('span'), s = document.createElement('small');
+  n.className = 'n'; n.textContent = name; s.textContent = right; e.append(n, s); return e;
+}
+async function openDir(path) {
+  try {
+    const d = await api('files?path=' + encodeURIComponent(path));
+    folder = d.path; $('hereBox').hidden = !folder;
+    $('where').textContent = folder ? folder + (d.more ? _(' (показаны первые 1000)') : '') : _('Нажмите на файл, чтобы скачать его на iPhone.');
+    const rows = d.items.map(f => {
+      if (f.dir) { const b = row('button', folder ? f.name : srv(f.name), _('папка ›')); b.onclick = () => openDir(f.path); return b; }
+      const a = row('a', f.name, size(f.size)); a.download = f.name;
+      a.href = '/api/file?path=' + encodeURIComponent(f.path) + '&t=' + encodeURIComponent(token); return a;
+    });
+    if (d.parent !== null) { const up = row('button', _('‹ Назад'), ''); up.onclick = () => openDir(d.parent); rows.unshift(up); }
+    if (!d.items.length) { const p = document.createElement('p'); p.textContent = _('Папка пуста'); rows.push(p); }
+    $('files2').replaceChildren(...rows);
+  } catch (e) { show(e); }
+}
+const photoUrl = (id, extra = '') => `/api/photo?id=${id}&t=${encodeURIComponent(token)}${extra}`;
+async function loadPhotos() {
+  try {
+    const items = await api('photos');
+    $('noph').hidden = items.length > 0;
+    $('grid').replaceChildren(...items.map(p => {
+      const b = document.createElement('button'), i = document.createElement('img');
+      i.loading = 'lazy'; i.alt = p.name; i.src = photoUrl(p.id, '&thumb=1');
+      b.append(i); b.onclick = () => { $('big').src = photoUrl(p.id); $('big').alt = p.name; $('view').showModal(); };
+      return b;
+    }));
+  } catch (e) { show(e); }
+}
+
+// ---- живой экран и плеер ----
+let live = false, shotUrl;
+const pause = ms => new Promise(r => setTimeout(r, ms));
+async function liveLoop() {
+  while (live) {
+    if (document.hidden || tab !== 'touch') { await pause(500); continue; }
+    const began = Date.now();
+    try {
+      const r = await fetch('/api/screen', {headers: {'X-Token': token}});
+      if (!r.ok) throw Error(srv((await r.json()).error));
+      const url = URL.createObjectURL(await r.blob());
+      if (!live) { URL.revokeObjectURL(url); break; }
+      $('screen').src = url; if (shotUrl) URL.revokeObjectURL(shotUrl); shotUrl = url;
+    } catch (e) { show(e instanceof TypeError ? Error(_('Нет связи с Deck')) : e); await pause(2000); }
+    await pause(Math.max(100, 1000 - (Date.now() - began)));
+  }
+}
+$('scrBtn').onclick = () => {
+  live = !live; $('scrBtn').setAttribute('aria-pressed', live); $('screen').hidden = !live;
+  $('scrBtn').textContent = live ? _('Скрыть экран Deck') : _('Показать экран Deck');
+  if (live) liveLoop();
+};
+let seeking = false;
+async function loadPlayer() {
+  try {
+    const {player: p} = await api('player');
+    $('player').hidden = !p; if (!p) return;
+    $('plTitle').textContent = srv(p.title); $('plArtist').textContent = p.artist; $('plPlay').textContent = p.playing ? _('Пауза') : _('Играть');
+    $('plPos').hidden = !p.seek || !p.length;
+    if (!seeking) { $('plPos').max = p.length || 1; $('plPos').value = p.position; }
+  } catch (e) { show(e); }
+}
+$('plPos').oninput = () => seeking = true;
+$('plPos').onchange = async () => { try { await post('player', {action: 'seek', value: +$('plPos').value}); } catch (e) { show(e); } seeking = false; };
+document.querySelectorAll('[data-player]').forEach(b => b.onclick = async () => { try { await post('player', {action: b.dataset.player}); setTimeout(loadPlayer, 400); } catch (e) { show(e); } });
+
+// ---- запущенная игра и загрузки ----
+const span = s => s >= 3600 ? _`${Math.floor(s / 3600)} ч ${Math.floor(s % 3600 / 60)} мин` : s >= 60 ? _`${Math.floor(s / 60)} мин` : _`${Math.max(0, Math.round(s))} с`;
+const closing = new Map();
+let runKey = '';
+async function loadRun() {
+  try {
+    const list = await api('running');
+    for (const g of list) g.name = srv(g.name);
+    for (const id of closing.keys()) if (!list.some(g => g.id === id)) closing.delete(id);
+    const key = JSON.stringify(list.map(g => [g.id, Math.floor(g.seconds / 60), closing.has(g.id) && Date.now() - closing.get(g.id) > 8000]));
+    if (key === runKey) return;
+    runKey = key;
+    $('run').replaceChildren(...list.map(g => {
+      const force = closing.has(g.id) && Date.now() - closing.get(g.id) > 8000;
+      const d = document.createElement('div'), n = document.createElement('b'), t = document.createElement('p'), r = document.createElement('div'), b = document.createElement('button');
+      d.className = 'card'; r.className = 'row'; b.className = 'danger';
+      n.textContent = g.name; t.textContent = _('Запущено ') + span(g.seconds) + (force ? _('. Игра не закрывается.') : '');
+      b.textContent = force ? _('Завершить принудительно') : _('Закрыть игру');
+      b.onclick = async () => {
+        if (!await ask(_`Закрыть «${g.name}»? Несохранённое пропадёт.`, _('Закрыть'))) return;
+        try { await post('close', {id: g.id, force}); note(_('Закрываю игру')); if (!closing.has(g.id)) closing.set(g.id, Date.now()); } catch (e) { show(e); }
+      };
+      r.append(b); d.append(n, t, r); return d;
+    }));
+  } catch (e) { show(e); }
+}
+let dlPaused = false;
+async function loadDownloads() {
+  try {
+    const d = await api('downloads');
+    $('dl').hidden = !d.active && !d.paused; if ($('dl').hidden) return;
+    dlPaused = d.paused;
+    $('dlName').textContent = d.name || _('Загрузки Steam'); $('dlBar').value = d.percent;
+    $('dlInfo').textContent = d.paused ? _('Загрузки на паузе') : _`${Math.round(d.percent)}%, ${size(d.speed)}/с` + (d.left > 0 ? _`, осталось ${span(d.left)}` : '');
+    $('dlBtn').textContent = d.paused ? _('Продолжить загрузки') : _('Поставить на паузу');
+  } catch (e) { show(e); }
+}
+$('dlBtn').onclick = async () => { try { await post('downloads', {action: dlPaused ? 'resume' : 'pause'}); setTimeout(loadDownloads, 700); } catch (e) { show(e); } };
+
+// ---- сохранения ----
+let svGame = null;
+async function loadSaves() {
+  try {
+    const list = await api('saves');
+    $('svInfo').textContent = list.length ? _('Скачайте архив на iPhone или верните его на Deck. Текущие сохранения перед заменой копируются в «Documents/Phone Bridge Saves».') : _('Сохранения не найдены.');
+    $('saves').replaceChildren(...list.map(g => {
+      const d = document.createElement('div'), n = document.createElement('b'), t = document.createElement('p'), r = document.createElement('div'), a = document.createElement('a'), b = document.createElement('button');
+      d.className = 'card'; r.className = 'row'; n.textContent = g.name;
+      t.textContent = _`${size(g.size)}, изменены ${new Date(g.time * 1000).toLocaleDateString(LANG)}`;
+      a.textContent = _('Скачать'); a.style.justifyContent = b.style.justifyContent = 'center'; a.download = ''; a.href = `/api/save?id=${g.id}&t=${encodeURIComponent(token)}`;
+      a.onclick = () => note(_('Готовлю архив…'));
+      b.textContent = _('Вернуть'); b.onclick = () => { svGame = g; $('svFile').value = ''; $('svFile').click(); };
+      r.append(a, b); d.append(n, t, r); return d;
+    }));
+  } catch (e) { show(e); }
+}
+$('sv').addEventListener('toggle', () => { if ($('sv').open) loadSaves(); });
+$('svFile').onchange = async () => {
+  const f = $('svFile').files[0]; if (!f || !svGame) return;
+  if (!await ask(_`Заменить сохранения «${svGame.name}» файлами из архива? Текущие будут скопированы.`, _('Заменить'))) return;
+  $('svInfo').textContent = _('Отправляю и проверяю архив…');
+  try {
+    const r = await api('save?id=' + svGame.id, {method: 'PUT', headers: {'Content-Type': 'application/zip'}, body: f});
+    await loadSaves(); $('svInfo').textContent = _`Готово, восстановлено файлов: ${r.files}.` + (r.backup ? _` Прежние: «${r.backup}».` : '');
+  } catch (e) { $('svInfo').textContent = e.message; show(e); }
+};
+
+// ---- яркость, звук, сон, телефоны ----
+let dragging = 0;
+async function loadControl() {
+  try {
+    const c = await api('control');
+    if (c.brightness !== null && Date.now() - dragging > 2500) $('bright').value = c.brightness;
+    $('awake').setAttribute('aria-pressed', c.awake);
+    $('tInfo').textContent = c.timer !== null ? _`Deck уснёт через ${span(c.timer)}.` : _('Таймер сна выключен.');
+    $('outs').replaceChildren(...c.outputs.map(o => {
+      const b = document.createElement('button'); b.textContent = srv(o.name); b.setAttribute('aria-pressed', o.active);
+      b.onclick = () => control({output: o.id}); return b;
+    }));
+  } catch (e) { show(e); }
+}
+async function control(data) { try { await post('control', data); await loadControl(); } catch (e) { show(e); } }
+let brBusy = false, brNext = null;
+$('bright').oninput = async () => {
+  dragging = Date.now(); brNext = +$('bright').value; if (brBusy) return; brBusy = true;
+  while (brNext !== null) { const v = brNext; brNext = null; try { await post('control', {brightness: v}); } catch (e) { show(e); } }
+  brBusy = false;
+};
+$('awake').onclick = () => control({awake: $('awake').getAttribute('aria-pressed') !== 'true'});
+document.querySelectorAll('[data-min]').forEach(b => b.onclick = () => control({timer: +b.dataset.min}));
+async function loadDevices() {
+  try {
+    $('devs').replaceChildren(...(await api('devices')).map(d => {
+      const b = row('button', srv(d.name) + (d.me ? _(' (этот)') : ''), _('был ') + new Date(d.last * 1000).toLocaleDateString(LANG) + _(' · Отключить'));
+      b.onclick = async () => {
+        if (!await ask(d.me ? _('Отключить этот телефон? Понадобится новый QR-код.') : _`Отключить «${srv(d.name)}»?`, _('Отключить'))) return;
+        try { await post('devices', {id: d.id}); if (d.me) { store('device', ''); token = ''; } loadDevices(); } catch (e) { show(e); }
+      };
+      return b;
+    }));
+  } catch (e) { show(e); }
+}
+$('dv').addEventListener('toggle', () => { if ($('dv').open) loadDevices(); });
+$('mkKey').onclick = async () => { try { const k = await post('devices', {action: 'key'}); $('keyOut').textContent = _('Показывается один раз, скопируйте: ') + k.token; loadDevices(); } catch (e) { show(e); } };
+
+// ---- игры ----
+let favs = new Set((store('favs') || '').split(',').filter(Boolean)), favEdit = false, gameList = [];
+$('find').oninput = () => drawGames();
+$('favBtn').onclick = () => { favEdit = !favEdit; $('favBtn').setAttribute('aria-pressed', favEdit); drawGames(); };
+async function loadGames() { try { gameList = await api('games'); drawGames(); } catch (e) { show(e); } }
+function drawGames() {
+    const words = $('find').value.trim().toLowerCase();
+    const list = gameList.filter(g => g.name.toLowerCase().includes(words)).sort((a, b) => favs.has(b.id) - favs.has(a.id));
+    $('gInfo').textContent = favEdit ? _('Отметьте любимые игры: они будут первыми. Затем снова нажмите «Избранное».') : list.length ? _('Нажмите на игру, чтобы запустить её на Deck.') : _('Игры не найдены.');
+    $('games').replaceChildren(...list.map(g => {
+      const b = document.createElement('button'); b.textContent = g.name;
+      if (g.art) { const i = document.createElement('img'); i.loading = 'lazy'; i.alt = ''; i.src = `/api/art?id=${g.id}&t=${encodeURIComponent(token)}`; i.onerror = () => i.remove(); b.append(i); }
+      if (favs.has(g.id)) { const s = document.createElement('span'); s.className = 'star'; s.textContent = '★'; b.append(s); b.classList.add('fav'); }
+      b.onclick = async () => {
+        if (favEdit) { favs.has(g.id) ? favs.delete(g.id) : favs.add(g.id); store('favs', [...favs].join(',')); return drawGames(); }
+        if (!await ask(_`Запустить «${g.name}» на Deck?`, _('Запустить'))) return;
+        try { await post('launch', {id: g.id}); note(_('Запускаю игру')); } catch (e) { show(e); }
+      };
+      return b;
+    }));
+}
+
+// ---- заметки ----
+let notes = {}, ntTimer, ntSaving = Promise.resolve();
+const ntSave = (id, text) => ntSaving = ntSaving.then(async () => {
+  try { await post('notes', {id, text}); $('ntInfo').textContent = _('Сохранено.'); } catch (e) { $('ntInfo').textContent = _('Не сохранено: ') + e.message; show(e); }
+});
+let ntDirty = false;
+function ntFlush() { clearTimeout(ntTimer); if (ntDirty) { ntDirty = false; ntSave($('ntGame').value, $('ntText').value); } }
+async function loadNotes() {
+  try {
+    const [list, saved, run] = await Promise.all([api('games'), api('notes'), api('running')]);
+    if (ntDirty) return;
+    notes = saved;
+    const before = $('ntGame').value;
+    $('ntGame').replaceChildren(...list.map(g => { const o = document.createElement('option'); o.value = g.id; o.textContent = (notes[g.id] ? '● ' : '') + g.name; return o; }));
+    const want = [before, run[0]?.id, Object.keys(notes)[0]].find(id => id && list.some(g => g.id === id));
+    if (want) $('ntGame').value = want;
+    $('ntText').value = notes[$('ntGame').value] || ''; $('ntText').disabled = !list.length;
+  } catch (e) { show(e); }
+}
+$('nt').addEventListener('toggle', () => { if ($('nt').open) loadNotes(); else ntFlush(); });
+$('ntText').oninput = () => { ntDirty = true; notes[$('ntGame').value] = $('ntText').value; $('ntInfo').textContent = _('Сохраняю…'); clearTimeout(ntTimer); ntTimer = setTimeout(ntFlush, 700); };
+$('ntGame').addEventListener('pointerdown', ntFlush);
+$('ntGame').onchange = () => { $('ntText').value = notes[$('ntGame').value] || ''; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) ntFlush(); });
+
+// ---- место на диске ----
+async function loadDisk(fresh) {
+  $('dsInfo').textContent = _('Считаю, это займёт до минуты…'); $('dsBody').replaceChildren(); $('dsAgain').disabled = true;
+  try {
+    let d = await api('disk' + (fresh ? '?fresh=1' : ''));
+    while (d.busy && $('ds').open) { await pause(1500); d = await api('disk'); }
+    if (d.busy) return;
+    $('dsInfo').textContent = '';
+    const block = (title, text, rows) => {
+      if (!rows.length) return [];
+      const h = document.createElement('h2'), p = document.createElement('p'), l = document.createElement('div');
+      h.textContent = title; p.textContent = text; l.className = 'list'; l.append(...rows); return [h, p, l];
+    };
+    const kill = (name, sz, kind, id, question) => {
+      const b = row('button', name, size(sz) + _(' · Удалить'));
+      b.onclick = async () => {
+        if (!await ask(question, kind === 'common' ? _('В корзину') : _('Удалить'))) return;
+        try { const r = await post('disk', {kind, id}); await loadDisk(); $('dsInfo').textContent = srv(r.note); } catch (e) { show(e); }
+      };
+      return b;
+    };
+    for (const x of d.left) x.name = srv(x.name);
+    const left = k => d.left.filter(x => x.kind === k);
+    $('dsBody').replaceChildren(
+      ...block(_('Кэш удалённых игр'), _('Можно удалять: если вернёте игру, Steam создаст его заново.'), left('shader').map(x => kill(x.name, x.size, 'shader', x.id, _`Удалить кэш «${x.name}»?`))),
+      ...block(_('Данные удалённых игр'), _('Здесь могут быть сохранения. Перед удалением они копируются в «Documents/Phone Bridge Saves».'), left('compat').map(x => kill(x.name, x.size, 'compat', x.id, _`Удалить данные «${x.name}»? Найденные сохранения будут скопированы.`))),
+      ...block(_('Папки без игры'), _('Остались после удаления игр, внутри могут быть моды. Уйдут в корзину.'), left('common').map(x => kill(x.name, x.size, 'common', x.id, _`Переместить «${x.name}» в корзину?`))),
+      ...block(_('Игры Steam'), _('Удаление нужно будет подтвердить на экране Deck.'), d.games.map(g => kill(g.name, g.size, 'game', g.id, _`Открыть на Deck удаление «${g.name}»?`))),
+      ...block(_('Большие папки'), _('Только для просмотра.'), d.folders.map(f => row('div', f.path, size(f.size)))));
+  } catch (e) { $('dsInfo').textContent = e.message; show(e); }
+  finally { $('dsAgain').disabled = false; }
+}
+$('ds').addEventListener('toggle', () => { if ($('ds').open) loadDisk(); });
+$('dsAgain').onclick = () => loadDisk(true);
+
+// ---- адрес, скорость, предупреждения ----
+$('spBtn').onclick = async () => {
+  $('spBtn').disabled = true;
+  try {
+    const mbit = (bytes, t) => Math.round(bytes * 8 / (performance.now() - t) / 1000);
+    $('spInfo').textContent = _('Проверяю…');
+    let t = performance.now();
+    const got = await (await fetch('/api/speed', {headers: {'X-Token': token}})).arrayBuffer(), down = mbit(got.byteLength, t);
+    const data = new Uint8Array(10 << 20); t = performance.now();
+    await api('speed', {method: 'PUT', body: data});
+    $('spInfo').textContent = _`С Deck на телефон ${down} Мбит/с, обратно ${mbit(data.length, t)} Мбит/с.`;
+  } catch (e) { $('spInfo').textContent = _('Проверка не удалась.'); show(e instanceof TypeError ? Error(_('Нет связи с Deck')) : e); }
+  $('spBtn').disabled = false;
+};
+async function loadAddress() {
+  if (!/^[\d.]+$/.test(location.hostname)) return;
+  try {
+    const {url} = await api('address');
+    $('adLink').textContent = url; $('ad').hidden = false;
+    $('adLink').href = `${url}#dev:${token}~${[...favs].join(',')}~${$('spMove').value}~${$('spScroll').value}`;
+  } catch {}
+}
+function warn(list) { $('warn').hidden = !list.length; $('warn').textContent = list.map(srv).join('. '); }
+async function checkWarn() { try { warn((await api('status')).warnings); } catch {} }
+
+// ---- состояние, ссылка, снимок, питание ----
+async function loadStatus() {
+  try {
+    const s = await api('status'), rows = [];
+    if (s.battery !== null) rows.push([_('Заряд'), s.battery + '%', s.charging ? _('от сети') : _('от батареи')]);
+    rows.push([_('Температура'), (s.cpu_temp ?? '–') + '°', _`видео ${s.gpu_temp ?? '–'}°`]);
+    rows.push([_('Процессор'), s.cpu + '%', _`видео ${s.gpu}%`]);
+    rows.push([_('Память'), size(s.mem_used), _('из ') + size(s.mem_total)]);
+    rows.push([_('Свободно'), size(s.disk_free), _('из ') + size(s.disk_total)]);
+    if (s.signal !== null) rows.push(['Wi-Fi', s.signal > -60 ? _('отличный') : s.signal > -70 ? _('хороший') : s.signal > -78 ? _('слабый') : _('плохой'), s.rate ? _`до ${s.rate} Мбит/с` : s.signal + ' dBm']);
+    warn(s.warnings);
+    if (s.fan !== undefined) rows.push([_('Вентилятор'), s.fan ? String(s.fan) : _('стоит'), s.fan ? _('об/мин') : '']);
+    $('stats').replaceChildren(...rows.map(([a, b, c]) => {
+      const d = document.createElement('div'), n = document.createElement('span'), v = document.createElement('b'), m = document.createElement('span');
+      n.textContent = a; v.textContent = b; m.textContent = c; d.append(n, v, m); return d;
+    }));
+    if ($('state').className) state(_('Подключено'));
+  } catch (e) { show(e); }
+}
+$('go').onclick = async () => {
+  const url = $('url').value.trim(); if (!url) return note(_('Вставьте ссылку'));
+  try { await post('open', {url}); note(_('Открываю на Deck')); $('url').value = ''; } catch (e) { show(e); }
+};
+$('snap').onclick = async () => {
+  $('snap').disabled = true; state(_('Делаю снимок…'));
+  try { const p = await post('screenshot', {}); note(_('Снимок готов')); $('big').src = photoUrl(p.id); $('big').alt = p.name; $('view').showModal(); }
+  catch (e) { show(e); }
+  $('snap').disabled = false;
+};
+const POWER = {suspend: [_('Перевести Deck в сон?'), _('Сон')], restart: [_('Перезагрузить Deck? Несохранённое в играх пропадёт.'), _('Перезагрузить')], shutdown: [_('Выключить Deck? Несохранённое в играх пропадёт.'), _('Выключить')]};
+document.querySelectorAll('[data-power]').forEach(b => b.onclick = async () => {
+  const action = b.dataset.power;
+  if (!await ask(...POWER[action])) return;
+  try { await post('power', {action}); note(_('Команда отправлена')); } catch (e) { show(e); }
+});
+
+$('close').onclick = () => $('view').close();
+$('view').addEventListener('close', () => $('big').removeAttribute('src'));
+
+// ---- вкладки ----
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; store('tab', tab);
+  document.querySelectorAll('[data-tab]').forEach(x => { x.setAttribute('aria-selected', x === b); $(x.dataset.tab).hidden = x !== b; });
+  if (tab === 'clip') refreshClip();
+  if (tab === 'photo') { loadPhotos(); openDir(folder); }
+  if (tab === 'play') { loadGames(); loadRun(); loadDownloads(); }
+  if (tab === 'sys') { loadStatus(); loadControl(); loadAddress(); }
+  if (tab === 'touch') loadPlayer();
+});
+setInterval(() => { if (!document.hidden && tab === 'clip') refreshClip(); if (!document.hidden && tab === 'sys') loadStatus(); if (!document.hidden && tab === 'touch') loadPlayer(); if (!document.hidden && tab === 'play') { loadRun(); loadDownloads(); } }, 2000);
+setInterval(() => { if (!document.hidden && tab === 'sys') loadControl(); }, 10000);
+setInterval(() => { if (!document.hidden && tab !== 'sys') checkWarn(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshClip(); });
+api('clipboard').then(() => { state(_('Подключено')); checkWarn(); const b = document.querySelector(`[data-tab="${store('tab')}"]`); if (b && tab === 'keys') b.click(); }, show);
+</script>
+</body>
+</html>
