@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md)
 
-A Decky Loader plugin that connects a phone to the Steam Deck over your home Wi-Fi with a QR code. Nothing to install on the phone: it runs in Safari. Made for iPhone; other phones are untested.
+A Decky Loader plugin that connects a phone to the Steam Deck over your home Wi-Fi with a QR code. Nothing to install on the phone: it runs in the browser. Tested in Safari and Chrome.
 
 > **The code of this plugin was written with AI (Claude).** For that reason it is not in the Decky plugin store. You are welcome to read the source before installing: the server is a handful of files in `server`.
 
@@ -12,7 +12,7 @@ A Decky Loader plugin that connects a phone to the Steam Deck over your home Wi-
 
 ## Features
 - **Keyboard and touchpad:** type and move the cursor from the phone, key combinations, saved phrases, live Deck screen at about one frame per second.
-- **Clipboard:** both directions, with one tap. iOS does not let web pages sync the clipboard in the background.
+- **Clipboard:** both directions, with one tap. Browsers do not let web pages sync the clipboard in the background.
 - **Files:** send photos and any files to the Deck, download files from it.
 - **Games:** start and close games, Steam downloads, notes, download and restore save archives.
 - **Deck:** battery, temperature, Wi-Fi, disk usage, brightness, sound output, media player, screenshots, sleep timer, sleep, restart, shut down.
